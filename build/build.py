@@ -1,0 +1,316 @@
+#!/usr/bin/env python3
+"""Build the Iowa Ready static site.
+
+Reads Markdown topics from content/, renders them with Jinja templates,
+writes the search documents, the offline manifest and a versioned
+service worker into dist/. Run:  python build/build.py
+"""
+from __future__ import annotations
+
+import datetime as dt
+import hashlib
+import html
+import json
+import os
+import re
+import shutil
+import sys
+from pathlib import Path
+
+import markdown
+import yaml
+from jinja2 import Environment, FileSystemLoader, select_autoescape
+
+ROOT = Path(__file__).resolve().parent.parent
+CONTENT = ROOT / "content"
+SITE = ROOT / "site"
+TEMPLATES = Path(__file__).resolve().parent / "templates"
+DIST = ROOT / os.environ.get("DIST_DIR", "dist")
+
+APP_NAME = "Iowa Ready"
+LEVELS = {"basic", "advanced"}
+REQUIRED = ["title", "slug", "area", "state", "summary", "sources", "reviewed"]
+SLUG_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+
+
+class BuildError(Exception):
+    pass
+
+
+# ---------------------------------------------------------------- loading
+def load_yaml(path: Path):
+    with path.open(encoding="utf-8") as f:
+        return yaml.safe_load(f)
+
+
+def split_front_matter(text: str, path: Path) -> tuple[dict, str]:
+    if not text.startswith("---"):
+        raise BuildError(f"{path}: missing front matter")
+    parts = text.split("\n---", 1)
+    if len(parts) != 2:
+        raise BuildError(f"{path}: front matter is not closed with ---")
+    meta = yaml.safe_load(parts[0][3:]) or {}
+    body = parts[1].lstrip("-").lstrip("\n")
+    return meta, body
+
+
+def validate(meta: dict, path: Path, areas: dict, states: dict) -> None:
+    missing = [k for k in REQUIRED if not meta.get(k)]
+    if missing:
+        raise BuildError(f"{path}: missing {', '.join(missing)}")
+    if not SLUG_RE.match(str(meta["slug"])):
+        raise BuildError(f"{path}: slug must be lowercase-with-dashes")
+    if meta["area"] not in areas:
+        raise BuildError(f"{path}: unknown area '{meta['area']}'")
+    if meta["state"] != "general" and meta["state"] not in states:
+        raise BuildError(f"{path}: unknown state '{meta['state']}'")
+    if meta.get("level", "basic") not in LEVELS:
+        raise BuildError(f"{path}: level must be basic or advanced")
+    for s in meta["sources"]:
+        if not isinstance(s, dict) or not s.get("name") or not s.get("license"):
+            raise BuildError(f"{path}: every source needs a name and a license")
+    cl = meta.get("checklist")
+    if cl is not None:
+        if not isinstance(cl, dict) or set(cl) - {"before", "during", "after"}:
+            raise BuildError(f"{path}: checklist keys are before, during, after")
+
+
+# ---------------------------------------------------------------- rendering
+CALLOUT_RE = re.compile(r"^:::(tip|warning|danger|note)\s*\n(.*?)\n:::\s*$", re.S | re.M)
+CALLOUT_LABEL = {"tip": "TIP", "warning": "WARNING", "danger": "DANGER", "note": "NOTE"}
+
+
+def md_to_html(text: str) -> str:
+    md = markdown.Markdown(extensions=["tables", "sane_lists", "toc", "attr_list"],
+                           extension_configs={"toc": {"permalink": False}})
+
+    def callout(m):
+        kind, inner = m.group(1), m.group(2)
+        inner_html = markdown.markdown(inner, extensions=["sane_lists"])
+        return (f'\n<aside class="callout callout-{kind}" role="note">'
+                f'<span class="callout-label">{CALLOUT_LABEL[kind]}</span>{inner_html}</aside>\n')
+
+    text = CALLOUT_RE.sub(callout, text)
+    return md.convert(text)
+
+
+SKIP_TAGS = {"a", "code", "pre", "h1", "h2", "h3", "h4", "button", "script", "style"}
+TAG_RE = re.compile(r"(<[^>]+>)")
+
+
+def link_glossary(body_html: str, glossary: dict[str, str]) -> tuple[str, list[str]]:
+    """Wrap the first use of each glossary term in a tap-to-define button."""
+    if not glossary:
+        return body_html, []
+    terms = sorted(glossary, key=len, reverse=True)
+    pattern = re.compile(r"\b(" + "|".join(re.escape(t) for t in terms) + r")\b", re.I)
+    lookup = {t.lower(): t for t in terms}
+    used: list[str] = []
+    stack: list[str] = []
+    out = []
+    for part in TAG_RE.split(body_html):
+        if part.startswith("<"):
+            m = re.match(r"<\s*(/)?\s*([a-zA-Z0-9]+)", part)
+            if m and not part.endswith("/>"):
+                name = m.group(2).lower()
+                if m.group(1):
+                    if name in stack:
+                        while stack and stack.pop() != name:
+                            pass
+                elif name in SKIP_TAGS:
+                    stack.append(name)
+            out.append(part)
+            continue
+        if stack or not part.strip():
+            out.append(part)
+            continue
+
+        def repl(m):
+            key = lookup[m.group(1).lower()]
+            if key in used:
+                return m.group(0)
+            used.append(key)
+            return (f'<button type="button" class="term" data-term="{html.escape(key)}">'
+                    f'{m.group(0)}</button>')
+
+        out.append(pattern.sub(repl, part))
+    return "".join(out), used
+
+
+def plain_text(body_html: str) -> str:
+    text = re.sub(r"<[^>]+>", " ", body_html)
+    return re.sub(r"\s+", " ", html.unescape(text)).strip()
+
+
+def headings(body_html: str) -> list[str]:
+    return [plain_text(h) for h in re.findall(r"<h[23][^>]*>(.*?)</h[23]>", body_html, re.S)]
+
+
+# ---------------------------------------------------------------- helpers
+def rel_root(url: str) -> str:
+    """Relative path from a page URL (like 't/x/') back to the site root."""
+    depth = url.strip("/").count("/") + 1 if url.strip("/") else 0
+    return "../" * depth or "./"
+
+
+def topic_url(meta: dict) -> str:
+    if meta["state"] == "general":
+        return f"t/{meta['slug']}/"
+    return f"states/{meta['state']}/t/{meta['slug']}/"
+
+
+def file_hash(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()[:16]
+
+
+# ---------------------------------------------------------------- main build
+def build() -> dict:
+    areas_list = load_yaml(CONTENT / "areas.yml")
+    areas = {a["id"]: a for a in areas_list}
+    glossary = load_yaml(CONTENT / "glossary.yml") or {}
+    states = {}
+    for p in sorted((CONTENT / "states").glob("*/state.yml")):
+        s = load_yaml(p)
+        states[s["code"]] = s
+
+    topics = []
+    seen_urls = {}
+    for path in sorted(CONTENT.rglob("*.md")):
+        meta, body = split_front_matter(path.read_text(encoding="utf-8"), path)
+        validate(meta, path, areas, states)
+        meta.setdefault("level", "basic")
+        meta.setdefault("tags", [])
+        meta.setdefault("essential", False)
+        meta["reviewed"] = str(meta["reviewed"])
+        url = topic_url(meta)
+        if url in seen_urls:
+            raise BuildError(f"{path}: slug clashes with {seen_urls[url]}")
+        seen_urls[url] = path
+        body_html = md_to_html(body)
+        linked_html, used_terms = link_glossary(body_html, glossary)
+        topics.append({**meta, "url": url, "body_html": linked_html, "raw_html": body_html,
+                       "terms": {t: glossary[t] for t in used_terms},
+                       "source_path": str(path.relative_to(ROOT))})
+
+    topics.sort(key=lambda t: (t["area"], t["title"].lower()))
+
+    if DIST.exists():
+        shutil.rmtree(DIST)
+    shutil.copytree(SITE, DIST, ignore=shutil.ignore_patterns("sw.js"))
+
+    built_at = dt.datetime.now(dt.timezone.utc).replace(microsecond=0)
+    env = Environment(loader=FileSystemLoader(TEMPLATES),
+                      autoescape=select_autoescape(["html"]),
+                      trim_blocks=True, lstrip_blocks=True)
+    env.filters["slug"] = slugify
+    common = {"app_name": APP_NAME, "areas": areas_list, "states": states,
+              "built_at": built_at.isoformat(), "built_date": built_at.strftime("%Y-%m-%d %H:%M UTC")}
+
+    pages: list[str] = []
+
+    def render(template: str, url: str, **ctx):
+        out = DIST / url / "index.html" if url else DIST / "index.html"
+        out.parent.mkdir(parents=True, exist_ok=True)
+        page = env.get_template(template).render(**common, **ctx, root=rel_root(url), url=url)
+        out.write_text(page, encoding="utf-8")
+        pages.append(url)
+
+    by_area = {a: [t for t in topics if t["area"] == a] for a in areas}
+
+    render("home.html", "", by_area=by_area, topic_count=len(topics),
+           state_topics={c: [t for t in topics if t["state"] == c] for c in states})
+    for a in areas_list:
+        render("area.html", f"a/{a['id']}/", area=a, topics=by_area[a["id"]])
+    for t in topics:
+        area = areas[t["area"]]
+        state = states.get(t["state"])
+        render("topic.html", t["url"], t=t, area=area, state=state)
+    for code, s in states.items():
+        st = [t for t in topics if t["state"] == code]
+        render("state.html", f"states/{code}/", state=s,
+               groups=[(areas[a], [t for t in st if t["area"] == a]) for a in areas if any(t["area"] == a for t in st)])
+    render("search.html", "search/")
+    render("glossary.html", "glossary/", glossary=sorted(glossary.items(), key=lambda kv: kv[0].lower()))
+    essentials = [t for t in topics if t["essential"]]
+    render("binder.html", "print/binder/", topics=essentials, areas_by_id=areas)
+    render("offline.html", "offline/")
+    render("about.html", "about/", topics=topics)
+    render("soon.html", "map/", title="Offline map", step="5",
+           what="An offline Iowa map with counties, roads, rivers, hospitals, shelters, fire and police, airports and water sources.")
+    render("soon.html", "tools/", title="Personal tools", step="6",
+           what="Go-bag and pantry inventory with expiry reminders, a family emergency plan and a readiness checklist. Everything stays on this device.")
+    render("soon.html", "status/", title="Live status", step="7",
+           what="NWS alerts for your county, USGS river gauges, outages and air quality, rolled into a 1 to 5 readiness level.")
+
+    # ---- search documents (MiniSearch indexes these in the browser)
+    docs = []
+    for i, t in enumerate(topics):
+        docs.append({"id": i, "type": "topic", "title": t["title"], "url": t["url"],
+                     "area": t["area"], "areaName": areas[t["area"]]["name"], "state": t["state"],
+                     "summary": t["summary"], "tags": " ".join(t["tags"]),
+                     "headings": " ".join(headings(t["raw_html"])),
+                     "text": plain_text(t["raw_html"])})
+    for j, (term, definition) in enumerate(sorted(glossary.items())):
+        docs.append({"id": len(topics) + j, "type": "term", "title": term, "url": "glossary/#" + slugify(term),
+                     "area": "glossary", "areaName": "Glossary", "state": "general",
+                     "summary": definition, "tags": "", "headings": "", "text": definition})
+    write_json(DIST / "search-index.json", {"built": common["built_at"], "docs": docs})
+    write_json(DIST / "glossary.json", glossary)
+
+    # ---- offline manifest: every file with size and hash, grouped in packs
+    files = []
+    for p in sorted(DIST.rglob("*")):
+        if p.is_file():
+            rel = p.relative_to(DIST).as_posix()
+            files.append((rel, p.stat().st_size, file_hash(p)))
+
+    def pack_of(rel: str) -> str:
+        if rel.startswith(("css/", "js/", "vendor/", "icons/")) or rel in SHELL_FILES:
+            return "core"
+        if rel.startswith(("maps/", "data/maps/")):
+            return "maps"
+        return "content"
+
+    packs: dict[str, dict] = {}
+    for rel, size, h in files:
+        url = rel[:-len("index.html")] if rel.endswith("index.html") else rel
+        pk = packs.setdefault(pack_of(rel), {"bytes": 0, "files": []})
+        pk["bytes"] += size
+        pk["files"].append({"url": url or "./", "bytes": size, "hash": h})
+
+    version = hashlib.sha256("".join(h for _, _, h in files).encode()).hexdigest()[:12]
+    manifest = {"version": version, "built": common["built_at"],
+                "totalBytes": sum(p["bytes"] for p in packs.values()), "packs": packs}
+    write_json(DIST / "offline-manifest.json", manifest)
+
+    # ---- versioned service worker with the shell list baked in
+    shell = sorted({f["url"] for f in packs["core"]["files"]} | {"./", "offline/", "search/",
+                                                                  "search-index.json", "glossary.json"})
+    sw = (SITE / "sw.js").read_text(encoding="utf-8")
+    sw = sw.replace("__VERSION__", version).replace("__SHELL__", json.dumps(shell))
+    (DIST / "sw.js").write_text(sw, encoding="utf-8")
+    (DIST / ".nojekyll").write_text("")
+
+    return {"topics": len(topics), "pages": len(pages), "version": version,
+            "bytes": manifest["totalBytes"]}
+
+
+SHELL_FILES = {"manifest.webmanifest", "favicon.svg"}
+
+
+def slugify(s: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "-", s.lower()).strip("-")
+
+
+def write_json(path: Path, data) -> None:
+    path.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+
+
+if __name__ == "__main__":
+    try:
+        r = build()
+    except BuildError as e:
+        print(f"BUILD FAILED: {e}", file=sys.stderr)
+        sys.exit(1)
+    print(f"Built {r['topics']} topics, {r['pages']} pages, version {r['version']}, "
+          f"{r['bytes'] / 1024:.0f} KB total -> {DIST}")

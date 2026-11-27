@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}About · {{ app_name }}{% endblock %}
+{% block main %}
+<h1>About {{ app_name }}</h1>
+<div class="prose">
+<p>{{ app_name }} is a free, offline-first preparedness guide. It runs entirely in your browser. Anything personal you enter stays on this device and is never sent to a server.</p>
+<aside class="callout callout-warning"><span class="callout-label">DISCLAIMER</span><p>This is educational content, not a substitute for professional medical, legal or emergency guidance. Always follow official instructions during an emergency. In danger, call 911.</p></aside>
+<h2>Sources and licenses</h2>
+<p>Content from US government agencies is in the public domain. Text adapted from Wikipedia or Wikibooks is used under CC BY-SA 4.0 and credited on its page. Map data, when added, is © OpenStreetMap contributors under the ODbL.</p>
+<ul>
+{% for t in topics %}{% for s in t.sources %}
+  <li><a href="{{ root }}{{ t.url }}">{{ t.title }}</a>: {% if s.url %}<a href="{{ s.url }}" rel="noopener">{{ s.name }}</a>{% else %}{{ s.name }}{% endif %} <span class="dim">({{ s.license }})</span></li>
+{% endfor %}{% endfor %}
+</ul>
+<h2>Software</h2>
+<p>Search by <a href="https://github.com/lucaong/minisearch">MiniSearch</a> (MIT license).</p>
+</div>
+{% endblock %}

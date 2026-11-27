@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} · {{ app_name }}{% endblock %}
+{% block main %}
+<h1>{{ title }}</h1>
+<section class="panel">
+  <p class="mono amber">// COMING IN BUILD STEP {{ step }}</p>
+  <p>{{ what }}</p>
+  <p><a href="{{ root }}">Back to home</a></p>
+</section>
+{% endblock %}

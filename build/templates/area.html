@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}{{ area.name }} · {{ app_name }}{% endblock %}
+{% block main %}
+<nav class="crumbs mono" aria-label="Breadcrumb"><a href="{{ root }}">HOME</a> / <span>{{ area.name|upper }}</span></nav>
+<h1><span aria-hidden="true">{{ area.icon }}</span> {{ area.name }}</h1>
+<p class="lead">{{ area.blurb }}</p>
+{% include "_topic_list.html" %}
+{% endblock %}
