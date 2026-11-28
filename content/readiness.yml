@@ -5,8 +5,9 @@
     - {id: water-treat, text: "Unscented bleach bought within the last year, and you know the dose", link: "topic:disinfect-water-bleach"}
 - group: Food
   items:
-    - {id: food-14d, text: "Two weeks of food that needs no cooking or refrigeration"}
+    - {id: food-14d, text: "Two weeks of food that needs no cooking or refrigeration", link: "topic:food-storage"}
     - {id: food-opener, text: "Manual can opener and a way to cook without power"}
+    - {id: food-thermo, text: "Appliance thermometers in the fridge and freezer", link: "topic:fridge-outage"}
 - group: Medical
   items:
     - {id: med-kit, text: "First-aid kit at home and in each vehicle"}
@@ -17,9 +18,11 @@
 - group: Power and heat
   items:
     - {id: pwr-lights, text: "Flashlights or headlamps for everyone, with spare batteries"}
-    - {id: pwr-alarms, text: "Working smoke alarms and carbon monoxide alarms on every level"}
-    - {id: pwr-heat, text: "A safe backup way to stay warm in a winter outage", link: "topic:ia/winter-storm"}
-    - {id: pwr-bank, text: "Power banks charged to keep phones and radios running"}
+    - {id: pwr-alarms, text: "Working smoke alarms and carbon monoxide alarms on every level", link: "topic:carbon-monoxide"}
+    - {id: pwr-heat, text: "A safe backup way to stay warm in a winter outage", link: "topic:alternative-heat"}
+    - {id: pwr-bank, text: "Power banks charged to keep phones and radios running", link: "topic:batteries"}
+    - {id: pwr-gen, text: "If you have a generator: heavy-duty cords or a transfer switch, never a backfeed cord", link: "topic:generator-safety"}
+    - {id: pwr-shutoff, text: "You know where the main water shut-off valve is", link: "topic:frozen-pipes"}
 - group: Comms and alerts
   items:
     - {id: com-nwr, text: "NOAA weather radio programmed with your county's SAME code", link: "topic:noaa-weather-radio"}
@@ -31,6 +34,7 @@
     - {id: plan-shelter, text: "Everyone knows the tornado shelter spot at home", link: "topic:ia/tornado"}
     - {id: plan-meet, text: "Meeting places picked: near home, in the neighborhood, out of town"}
     - {id: plan-gobag, text: "A packed go-bag for each person and pet"}
+    - {id: plan-maps, text: "Paper road maps and a compass, and someone who can use them", link: "topic:map-reading"}
     - {id: plan-car, text: "Winter kit in each vehicle, and the gas tank kept half full", link: "topic:ia/winter-storm"}
     - {id: plan-flood, text: "You know whether your home is in a flood zone", link: "topic:ia/flood"}
 - group: Documents and money
