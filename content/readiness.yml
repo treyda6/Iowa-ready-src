@@ -1,0 +1,43 @@
+# Readiness checklist shown on the Tools page. `link` is an optional topic (topic:slug or topic:ia/slug).
+- group: Water
+  items:
+    - {id: water-14d, text: "At least 14 gallons of water stored per person (2 weeks)", link: "topic:water-storage"}
+    - {id: water-treat, text: "Unscented bleach bought within the last year, and you know the dose", link: "topic:disinfect-water-bleach"}
+- group: Food
+  items:
+    - {id: food-14d, text: "Two weeks of food that needs no cooking or refrigeration"}
+    - {id: food-opener, text: "Manual can opener and a way to cook without power"}
+- group: Medical
+  items:
+    - {id: med-kit, text: "First-aid kit at home and in each vehicle"}
+    - {id: med-rx, text: "Two-week supply of every prescription, and a written medicine list", link: "topic:medicine-shelf-life"}
+    - {id: med-tq, text: "A commercial tourniquet, and someone in the house trained to use it", link: "topic:stop-bleeding"}
+    - {id: med-cpr, text: "At least one adult trained in CPR", link: "topic:hands-only-cpr"}
+    - {id: med-san, text: "Bucket toilet supplies: bucket, heavy bags, cat litter", link: "topic:sanitation-hygiene"}
+- group: Power and heat
+  items:
+    - {id: pwr-lights, text: "Flashlights or headlamps for everyone, with spare batteries"}
+    - {id: pwr-alarms, text: "Working smoke alarms and carbon monoxide alarms on every level"}
+    - {id: pwr-heat, text: "A safe backup way to stay warm in a winter outage", link: "topic:ia/winter-storm"}
+    - {id: pwr-bank, text: "Power banks charged to keep phones and radios running"}
+- group: Comms and alerts
+  items:
+    - {id: com-nwr, text: "NOAA weather radio programmed with your county's SAME code", link: "topic:noaa-weather-radio"}
+    - {id: com-radio, text: "Battery or hand-crank AM/FM radio"}
+    - {id: com-plan, text: "Family signal plan written down, with an out-of-area contact", link: "topic:signal-plan"}
+    - {id: com-walkie, text: "Two-way radios (FRS or GMRS) with an agreed channel", link: "topic:frs-gmrs"}
+- group: Plans and gear
+  items:
+    - {id: plan-shelter, text: "Everyone knows the tornado shelter spot at home", link: "topic:ia/tornado"}
+    - {id: plan-meet, text: "Meeting places picked: near home, in the neighborhood, out of town"}
+    - {id: plan-gobag, text: "A packed go-bag for each person and pet"}
+    - {id: plan-car, text: "Winter kit in each vehicle, and the gas tank kept half full", link: "topic:ia/winter-storm"}
+    - {id: plan-flood, text: "You know whether your home is in a flood zone", link: "topic:ia/flood"}
+- group: Documents and money
+  items:
+    - {id: doc-copies, text: "Copies of IDs, insurance, deeds and medical records in a waterproof bag"}
+    - {id: doc-cash, text: "Cash in small bills for when card readers are down"}
+- group: Community
+  items:
+    - {id: com-neighbors, text: "You know at least two neighbors and who may need help"}
+    - {id: com-em, text: "You know how to reach your county emergency management and 211"}
