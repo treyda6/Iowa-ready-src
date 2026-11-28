@@ -49,3 +49,5 @@ Open farmland lets wind pile snow into drifts and turn light snowfall into a whi
 ## Stranded in your vehicle
 
 Staying in the car is safer than walking. People die every year trying to walk for help in a whiteout. Move your arms and legs to stay warm, take turns sleeping if others are with you, and drink water. See [Hypothermia and frostbite](topic:cold-injuries).
+
+For the full plan that applies anywhere, see [Winter storms and blizzards](topic:winter-storm).

@@ -321,6 +321,12 @@ def build() -> dict:
         st = [t for t in topics if t["state"] == code]
         render("state.html", f"states/{code}/", state=s,
                groups=[(areas[a], [t for t in st if t["area"] == a]) for a in areas if any(t["area"] == a for t in st)])
+    general_urls = {t["slug"]: t["url"] for t in topics if t["state"] == "general"}
+    for h in [h for r in regions["regions"] for h in r["hazards"]]:
+        if h.get("topic"):
+            if h["topic"] not in general_urls:
+                raise BuildError(f"content/regions.yml: hazard '{h['id']}' links to unknown topic '{h['topic']}'")
+            h["url"] = general_urls[h["topic"]]
     for r in regions["regions"]:
         render("region.html", f"regions/{r['id']}/", region=r,
                packs=[(c, states[c]) for c in r["states"] if c in states])

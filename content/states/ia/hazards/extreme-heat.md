@@ -42,3 +42,5 @@ The **heat index** is how hot it feels when humidity is added to the air tempera
 - **Extreme heat warning:** dangerous heat is happening or about to. Take action.
 
 Fans alone do not prevent heat illness when the heat index is very high. Learn the signs of [heat exhaustion and heat stroke](topic:heat-illness).
+
+For the full plan that applies anywhere, see [Heat waves](topic:extreme-heat).

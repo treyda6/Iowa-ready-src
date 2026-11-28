@@ -244,20 +244,21 @@ regions:
     wildlife: Box jellyfish and strong currents at some beaches, and centipedes.
 
 # One-line "first move" for each hazard, shown on region guides.
+# topic: an optional general topic slug the guide links to for the full plan.
 hazards:
-  tornado: {name: Tornado, first: "Get to the lowest floor, in an interior room with no windows, and cover your head."}
-  derecho: {name: Derecho, first: "Treat a derecho warning like a tornado warning: get inside and away from windows. Expect days without power."}
-  flood: {name: Flood and flash flood, first: "Move to higher ground. Never drive or walk into moving water."}
-  winter-storm: {name: Winter storm and blizzard, first: "Stay off the roads. If you are stranded, stay with your vehicle and keep the exhaust pipe clear."}
-  ice-storm: {name: Ice storm, first: "Expect long power outages and falling limbs. Plan safe heat before it hits."}
-  extreme-cold: {name: Extreme cold, first: "Cover every bit of skin outside, and never heat your home with a grill or an oven."}
-  extreme-heat: {name: Extreme heat, first: "Cool down during the hottest hours, drink water before you are thirsty, and check on older neighbors."}
-  hurricane: {name: Hurricane and tropical storm, first: "Know your evacuation zone. Run from the water, hide from the wind."}
-  coastal-storm: {name: Nor'easter and coastal storm, first: "Expect coastal flooding, heavy snow or rain, and outages lasting days."}
-  earthquake: {name: Earthquake, first: "Drop, cover and hold on. Expect aftershocks, and do not run outside during shaking."}
-  tsunami: {name: Tsunami, first: "If you feel a long, strong quake on the coast, or the sea pulls back, go to high ground on foot now."}
+  tornado: {name: Tornado, topic: tornado, first: "Get to the lowest floor, in an interior room with no windows, and cover your head."}
+  derecho: {name: Derecho, topic: tornado, first: "Treat a derecho warning like a tornado warning: get inside and away from windows. Expect days without power."}
+  flood: {name: Flood and flash flood, topic: flood, first: "Move to higher ground. Never drive or walk into moving water."}
+  winter-storm: {name: Winter storm and blizzard, topic: winter-storm, first: "Stay off the roads. If you are stranded, stay with your vehicle and keep the exhaust pipe clear."}
+  ice-storm: {name: Ice storm, topic: winter-storm, first: "Expect long power outages and falling limbs. Plan safe heat before it hits."}
+  extreme-cold: {name: Extreme cold, topic: winter-storm, first: "Cover every bit of skin outside, and never heat your home with a grill or an oven."}
+  extreme-heat: {name: Extreme heat, topic: extreme-heat, first: "Cool down during the hottest hours, drink water before you are thirsty, and check on older neighbors."}
+  hurricane: {name: Hurricane and tropical storm, topic: hurricane, first: "Know your evacuation zone. Run from the water, hide from the wind."}
+  coastal-storm: {name: Nor'easter and coastal storm, topic: winter-storm, first: "Expect coastal flooding, heavy snow or rain, and outages lasting days."}
+  earthquake: {name: Earthquake, topic: earthquake, first: "Drop, cover and hold on. Expect aftershocks, and do not run outside during shaking."}
+  tsunami: {name: Tsunami, topic: earthquake, first: "If you feel a long, strong quake on the coast, or the sea pulls back, go to high ground on foot now."}
   volcano: {name: Volcano, first: "Follow evacuation orders, and stay out of ash fall. Ash damages lungs and engines."}
-  wildfire: {name: Wildfire, first: "Leave early when told to go. Keep a go-bag and a full tank during fire season."}
+  wildfire: {name: Wildfire, topic: wildfire, first: "Leave early when told to go. Keep a go-bag and a full tank during fire season."}
   drought: {name: Drought, first: "Store water before restrictions, and expect wells and crops to suffer first."}
   avalanche: {name: Avalanche, first: "Check the avalanche forecast before you go, and carry a beacon, probe and shovel in the backcountry."}
   dust-storm: {name: Dust storm, first: "If you are driving, pull off the road completely, turn off your lights and keep your foot off the brake."}
