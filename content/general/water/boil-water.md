@@ -16,10 +16,6 @@ reviewed: 2026-11-27
 
 Boiling is the surest way to kill bacteria, viruses and parasites in water. It does **not** remove chemicals, fuel or heavy metals, so start with the cleanest water you can find.
 
-:::tip
-This page is a sample used to test the layout. Real content arrives in the first content batch.
-:::
-
 ## Steps
 
 1. If the water is cloudy, let it settle, then pour it through a clean cloth, paper towel or coffee filter.
@@ -30,6 +26,14 @@ This page is a sample used to test the layout. Real content arrives in the first
 :::warning
 If you suspect chemical contamination (floodwater near farms, fuel spills), boiling will not make it safe. Find another source.
 :::
+
+## When to boil
+
+- A boil-water advisory is issued for your area. Keep boiling until officials lift it.
+- Your water comes from a river, pond, lake, spring or a flooded well.
+- You do not know whether the water is safe.
+
+If you cannot boil, use [household bleach](topic:disinfect-water-bleach) instead.
 
 ## Improving the taste
 
