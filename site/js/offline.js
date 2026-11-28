@@ -5,7 +5,7 @@
   var base = new URL(root, location.href);
   var $ = function (id) { return document.getElementById(id); };
   var CACHE = { core: "ir-content", content: "ir-content", maps: "ir-maps" };
-  var PACK_LABEL = { core: "App and search", content: "Encyclopedia topics", maps: "Offline maps" };
+  var PACK_LABEL = { core: "App and search", content: "Encyclopedia topics", maps: "Offline Iowa map (viewer, streets, points)" };
   var manifest = null;
 
   function fmt(bytes) {

@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Offline map · {{ app_name }}{% endblock %}
+{% block main %}
+{% set m = map_meta.get(map_state, {}) %}
+<div class="map-shell" id="map-shell"
+     data-state="{{ map_state }}"
+     data-basemap="{{ 'yes' if m.basemap else 'no' }}"
+     data-poi="{{ 'yes' if m.poi else 'no' }}"
+     data-counties="{{ 'yes' if m.counties else 'no' }}">
+  <div class="map-chips" id="map-chips" role="group" aria-label="Show on map">
+    <button type="button" class="chip" data-kind="hospital" aria-pressed="true"><span class="dot k-hospital"></span>Hospitals</button>
+    <button type="button" class="chip" data-kind="fire" aria-pressed="true"><span class="dot k-fire"></span>Fire</button>
+    <button type="button" class="chip" data-kind="police" aria-pressed="true"><span class="dot k-police"></span>Police</button>
+    <button type="button" class="chip" data-kind="shelter" aria-pressed="true"><span class="dot k-shelter"></span>Shelters</button>
+    <button type="button" class="chip" data-kind="airport" aria-pressed="true"><span class="dot k-airport"></span>Airports</button>
+    <button type="button" class="chip" data-kind="water" aria-pressed="false"><span class="dot k-water"></span>Water</button>
+  </div>
+  <div id="map" class="map" role="region" aria-label="Map of Iowa"></div>
+  <div class="map-hud mono" id="map-hud" aria-live="polite">
+    <span id="hud-pos">NO FIX</span>
+    <span><button type="button" class="btn btn-primary" id="locate">⌖ Locate</button>
+    <button type="button" class="btn" id="nearest-btn" disabled>Nearest</button></span>
+  </div>
+  <div class="sheet" id="sheet" hidden>
+    <div class="popover-head"><strong id="sheet-title"></strong><button type="button" class="icon-btn" id="sheet-close" aria-label="Close">✕</button></div>
+    <div id="sheet-body"></div>
+  </div>
+  <p class="map-msg" id="map-msg" hidden></p>
+</div>
+<section class="map-notes">
+  <p class="small dim">Map data © <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap contributors</a> (ODbL), basemap built by <a href="https://protomaps.com" rel="noopener">Protomaps</a>. County lines: US Census Bureau. {% if m.meta and m.meta.fetched %}Map data fetched {{ m.meta.fetched }}.{% endif %}</p>
+  <p class="small dim">Points come from OpenStreetMap and can be incomplete or out of date. Shelters open during emergencies are announced by officials; call 211 or listen to local radio. In danger, call 911.</p>
+  <p class="small"><a href="{{ root }}offline/">Save the map for offline use</a></p>
+</section>
+{% endblock %}
+{% block scripts %}
+<link rel="stylesheet" href="{{ root }}maps-lib/maplibre-gl.css">
+<script src="{{ root }}maps-lib/maplibre-gl.js" defer></script>
+<script src="{{ root }}maps-lib/pmtiles.js" defer></script>
+<script src="{{ root }}js/map.js" defer></script>
+{% endblock %}
