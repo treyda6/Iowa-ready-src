@@ -45,6 +45,10 @@ def main(code: str) -> None:
         print(f"points of interest: {n}")
         if n < 100:
             raise SystemExit("suspiciously few points of interest; refusing to publish")
+    lines = d / f"{code}-lines.geojson"
+    if lines.exists():
+        kinds = [f["properties"]["kind"] for f in json.loads(lines.read_text())["features"]]
+        print(f"line layers: {kinds}")
     counties = d / f"{code}-counties.geojson"
     if counties.exists():
         n = len(json.loads(counties.read_text())["features"])
@@ -53,5 +57,25 @@ def main(code: str) -> None:
             raise SystemExit("county file looks incomplete")
 
 
+def report_sizes(code: str) -> None:
+    d = ROOT / "data" / "maps"
+    if not d.exists():
+        return
+    total = 0
+    for f in sorted(d.glob(f"{code}-*")):
+        size = f.stat().st_size
+        total += size
+        print(f"  {f.name:28} {size / 1048576:7.2f} MB")
+    print(f"  {'total':28} {total / 1048576:7.2f} MB")
+    poi = d / f"{code}-poi.geojson"
+    if poi.exists():
+        counts = {}
+        for feat in json.loads(poi.read_text())["features"]:
+            k = feat["properties"]["kind"]
+            counts[k] = counts.get(k, 0) + 1
+        print("  points by kind: " + ", ".join(f"{k} {n}" for k, n in sorted(counts.items())))
+
+
 if __name__ == "__main__":
     main(sys.argv[1] if len(sys.argv) > 1 else "ia")
+    report_sizes(sys.argv[1] if len(sys.argv) > 1 else "ia")

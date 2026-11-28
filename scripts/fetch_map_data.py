@@ -5,7 +5,8 @@ and on manual builds), not on every push. Writes into data/maps/:
   <state>-basemap.pmtiles   OpenStreetMap basemap (Protomaps build), zoom 0-12
   <state>-counties.geojson  County outlines (US Census cartographic boundaries)
   <state>-counties.json     County list: FIPS, name, SAME code, centroid
-  <state>-poi.geojson       Hospitals, fire, police, airports, shelters, water
+  <state>-poi.geojson       Points: hospitals, fire, police, water, stores, towers...
+  <state>-lines.geojson     Power transmission lines and rail lines (simplified)
 
 Usage: python scripts/fetch_map_data.py ia [--skip-basemap]
 All sources are free and need no account. The pmtiles CLI must be on PATH
@@ -35,15 +36,59 @@ STATES = {
     "ia": ("19", "US-IA", (-96.75, 40.30, -90.05, 43.60)),
 }
 
-POI_QUERIES = {
-    "hospital": ['nwr["amenity"="hospital"]'],
-    "fire": ['nwr["amenity"="fire_station"]'],
-    "police": ['nwr["amenity"="police"]'],
-    "airport": ['nwr["aeroway"="aerodrome"]["access"!="private"]["aerodrome:type"!="private"]'],
-    "shelter": ['nwr["social_facility"="shelter"]', 'nwr["emergency"="assembly_point"]'],
-    "water": ['nwr["amenity"="drinking_water"]', 'nwr["amenity"="water_point"]',
-              'nwr["man_made"="water_tap"]["drinking_water"="yes"]'],
+# Point layers. Each kind is one Overpass request; `core` kinds must download or
+# the build fails, the rest are skipped with a warning if Overpass has trouble.
+# Keep the kind ids in step with KINDS in site/js/map.js.
+NAMED_PARK = "State Park|County Park|Recreation Area|Wildlife|Preserve|Wetland|Prairie|Marsh"
+POI_LAYERS = {
+    # Medical and emergency
+    "hospital": {"core": True, "name": "Hospital", "q": ['nwr["amenity"="hospital"]']},
+    "pharmacy": {"name": "Pharmacy", "q": ['nwr["amenity"="pharmacy"]', 'nwr["healthcare"="pharmacy"]']},
+    "fire": {"core": True, "name": "Fire station", "q": ['nwr["amenity"="fire_station"]']},
+    "police": {"core": True, "name": "Police", "q": ['nwr["amenity"="police"]']},
+    "shelter": {"core": True, "name": "Shelter", "q": ['nwr["social_facility"="shelter"]',
+                                                       'nwr["emergency"="assembly_point"]']},
+    "airport": {"core": True, "name": "Airfield",
+                "q": ['nwr["aeroway"="aerodrome"]["access"!="private"]["aerodrome:type"!="private"]']},
+    # Water
+    "water": {"core": True, "name": "Drinking water",
+              "q": ['nwr["amenity"="drinking_water"]', 'nwr["amenity"="water_point"]',
+                    'nwr["man_made"="water_tap"]["drinking_water"="yes"]']},
+    "spring": {"name": "Spring", "q": ['nwr["natural"="spring"]']},
+    "well": {"name": "Well", "q": ['nwr["man_made"="water_well"]["access"!~"^(private|no)$"]["drinking_water"!="no"]']},
+    "boatramp": {"name": "Boat ramp", "q": ['nwr["leisure"="slipway"]']},
+    "fishing": {"name": "Fishing access", "q": ['nwr["leisure"="fishing"]["access"!~"^(private|no)$"]']},
+    # Supplies
+    "grocery": {"name": "Grocery store", "hours": True, "q": ['nwr["shop"~"^(supermarket|grocery|greengrocer)$"]']},
+    "convenience": {"name": "Convenience store", "hours": True, "q": ['nwr["shop"="convenience"]']},
+    "fuel": {"name": "Fuel", "hours": True, "q": ['nwr["amenity"="fuel"]']},
+    "hardware": {"name": "Hardware or farm store", "hours": True,
+                 "q": ['nwr["shop"~"^(hardware|doityourself|agrarian|farm)$"]']},
+    # Gathering places that are often used as shelters
+    "school": {"name": "School", "q": ['nwr["amenity"="school"]']},
+    "worship": {"name": "Place of worship", "q": ['nwr["amenity"="place_of_worship"]']},
+    "community": {"name": "Community center", "q": ['nwr["amenity"="community_centre"]', 'nwr["amenity"="townhall"]']},
+    # Communications and power
+    "tower": {"name": "Radio or cell tower",
+              "q": ['nwr["man_made"="mast"]["tower:type"!~"^(lighting|observation|cooling|bell_tower|monitoring)$"]',
+                    'nwr["man_made"="tower"]["tower:type"="communication"]',
+                    'nwr["man_made"="communications_tower"]']},
+    "substation": {"name": "Power substation", "q": ['nwr["power"="substation"]']},
+    # Outdoors and land
+    "campground": {"name": "Campground", "q": ['nwr["tourism"~"^(camp_site|caravan_site)$"]']},
+    "publand": {"name": "Public land",
+                "q": ['nwr["leisure"="nature_reserve"]["name"]', 'nwr["boundary"="protected_area"]["name"]',
+                      'nwr["boundary"="national_park"]["name"]', f'nwr["leisure"="park"]["name"~"{NAMED_PARK}"]',
+                      'nwr["landuse"="forest"]["name"~"State Forest"]']},
+    "dam": {"name": "Dam", "q": ['nwr["waterway"="dam"]', 'nwr["waterway"="weir"]']},
 }
+
+# Line layers, merged into one MultiLineString per kind to keep the file small.
+LINE_LAYERS = {
+    "powerline": ['way["power"="line"]'],
+    "rail": ['way["railway"="rail"]["service"!~"."]["usage"!~"^(industrial|military|test)$"]'],
+}
+OVERPASS = "https://overpass-api.de/api/interpreter"
 
 
 def get(url: str, data: bytes | None = None, timeout: int = 300) -> bytes:
@@ -113,74 +158,137 @@ def fetch_counties(code: str) -> None:
 
 
 # ------------------------------------------------------------------ POIs
+def overpass(iso: str, statements: list[str], out: str) -> list[dict]:
+    body = "".join(f"{q}(area.s);" for q in statements)
+    query = f'[out:json][timeout:240];area["ISO3166-2"="{iso}"]->.s;({body});{out};'
+    blob = get(OVERPASS, data=urllib.parse.urlencode({"data": query}).encode())
+    return json.loads(blob)["elements"]
+
+
 def fetch_pois(code: str) -> None:
     iso = STATES[code][1]
-    parts = []
-    for kind, qs in POI_QUERIES.items():
-        for q in qs:
-            parts.append(f'{q}(area.s);')
-    query = f'[out:json][timeout:180];area["ISO3166-2"="{iso}"]->.s;({"".join(parts)});out center tags;'
-    blob = get("https://overpass-api.de/api/interpreter", data=urllib.parse.urlencode({"data": query}).encode())
-    elements = json.loads(blob)["elements"]
-    features, seen = [], set()
-    for el in elements:
-        tags = el.get("tags", {})
-        kind = classify(tags)
-        if not kind:
+    features, seen, counts, skipped = [], set(), {}, []
+    for kind, layer in POI_LAYERS.items():
+        try:
+            elements = overpass(iso, layer["q"], "out center tags")
+        except Exception as e:
+            if layer.get("core"):
+                raise
+            print(f"  WARNING: skipped {kind}: {e}")
+            skipped.append(kind)
             continue
-        if el["type"] == "node":
-            lon, lat = el["lon"], el["lat"]
-        elif "center" in el:
-            lon, lat = el["center"]["lon"], el["center"]["lat"]
-        else:
-            continue
-        key = (kind, round(lon, 3), round(lat, 3))
-        if key in seen:
-            continue
-        seen.add(key)
-        props = {"kind": kind, "name": tags.get("name") or default_name(kind)}
-        addr = " ".join(x for x in [tags.get("addr:housenumber"), tags.get("addr:street")] if x)
-        city = tags.get("addr:city")
-        if addr or city:
-            props["addr"] = ", ".join(x for x in [addr, city] if x)
-        if tags.get("phone") or tags.get("contact:phone"):
-            props["phone"] = tags.get("phone") or tags.get("contact:phone")
-        if kind == "hospital" and tags.get("emergency") in ("yes", "no"):
-            props["er"] = tags["emergency"]
-        if kind == "airport":
-            ref = tags.get("faa") or tags.get("iata") or tags.get("icao") or tags.get("ref")
-            if ref:
-                props["ref"] = ref
-        features.append({"type": "Feature", "properties": props,
-                         "geometry": {"type": "Point", "coordinates": [round(lon, 5), round(lat, 5)]}})
+        time.sleep(2)  # be polite to the shared Overpass server
+        for el in elements:
+            tags = el.get("tags", {})
+            if el["type"] == "node":
+                lon, lat = el["lon"], el["lat"]
+            elif "center" in el:
+                lon, lat = el["center"]["lon"], el["center"]["lat"]
+            else:
+                continue
+            name = tags.get("name") or layer["name"]
+            key = (kind, name, round(lon, 3), round(lat, 3))
+            if key in seen:  # the same place mapped as a point and an outline
+                continue
+            seen.add(key)
+            props = point_props(kind, layer, tags, name)
+            features.append({"type": "Feature", "properties": props,
+                             "geometry": {"type": "Point", "coordinates": [round(lon, 5), round(lat, 5)]}})
+            counts[kind] = counts.get(kind, 0) + 1
     features.sort(key=lambda f: (f["properties"]["kind"], f["properties"]["name"]))
-    write_json(OUT / f"{code}-poi.geojson", {"type": "FeatureCollection",
-                                             "fetched": dt.date.today().isoformat(), "features": features})
-    counts = {}
-    for f in features:
-        counts[f["properties"]["kind"]] = counts.get(f["properties"]["kind"], 0) + 1
+    write_json(OUT / f"{code}-poi.geojson", {"type": "FeatureCollection", "fetched": dt.date.today().isoformat(),
+                                             "skipped": skipped, "features": features})
     print(f"POIs: {counts}")
 
 
-def classify(t: dict) -> str | None:
-    if t.get("amenity") == "hospital":
-        return "hospital"
-    if t.get("amenity") == "fire_station":
-        return "fire"
-    if t.get("amenity") == "police":
-        return "police"
-    if t.get("aeroway") == "aerodrome":
-        return "airport"
-    if t.get("social_facility") == "shelter" or t.get("emergency") == "assembly_point":
-        return "shelter"
-    if t.get("amenity") in ("drinking_water", "water_point") or t.get("man_made") == "water_tap":
-        return "water"
-    return None
+def point_props(kind: str, layer: dict, tags: dict, name: str) -> dict:
+    props = {"kind": kind, "name": name}
+    addr = " ".join(x for x in [tags.get("addr:housenumber"), tags.get("addr:street")] if x)
+    city = tags.get("addr:city")
+    if addr or city:
+        props["addr"] = ", ".join(x for x in [addr, city] if x)
+    if tags.get("phone") or tags.get("contact:phone"):
+        props["phone"] = tags.get("phone") or tags.get("contact:phone")
+    if layer.get("hours") and tags.get("opening_hours"):
+        props["hours"] = tags["opening_hours"]
+    if kind == "hospital" and tags.get("emergency") in ("yes", "no"):
+        props["er"] = tags["emergency"]
+    if kind == "airport":
+        ref = tags.get("faa") or tags.get("iata") or tags.get("icao") or tags.get("ref")
+        if ref:
+            props["ref"] = ref
+    if kind == "fuel":
+        extras = [label for tag, label in (("fuel:diesel", "diesel"), ("fuel:propane", "propane"),
+                                           ("fuel:lpg", "propane"), ("fuel:kerosene", "kerosene"))
+                  if tags.get(tag) == "yes"]
+        if extras:
+            props["note"] = ", ".join(dict.fromkeys(extras))
+    if kind == "tower":
+        bits = [tags.get("operator"), tags.get("communication:radio") == "yes" and "radio",
+                tags.get("communication:television") == "yes" and "TV",
+                tags.get("communication:mobile_phone") == "yes" and "cell",
+                tags.get("height") and f"{tags['height']} m tall"]
+        bits = [b for b in bits if b]
+        if bits:
+            props["note"] = ", ".join(bits)
+    if kind in ("substation", "dam", "worship", "publand", "campground") and tags.get("operator") \
+            and tags.get("operator") != name:
+        props["note"] = tags["operator"]
+    if kind == "worship" and tags.get("religion") and "note" not in props:
+        props["note"] = tags["religion"].replace("_", " ")
+    if kind == "dam" and tags.get("waterway") == "weir":
+        props["note"] = "Low-head dam or weir: deadly undertow, never boat over it"
+    return props
 
 
-def default_name(kind: str) -> str:
-    return {"hospital": "Hospital", "fire": "Fire station", "police": "Police", "airport": "Airfield",
-            "shelter": "Shelter", "water": "Drinking water"}[kind]
+# ------------------------------------------------------------------ lines
+def simplify(points: list, tol: float) -> list:
+    """Douglas-Peucker on [lon, lat] pairs; tol is in degrees."""
+    if len(points) < 3:
+        return points
+    keep = [False] * len(points)
+    keep[0] = keep[-1] = True
+    stack = [(0, len(points) - 1)]
+    while stack:
+        a, b = stack.pop()
+        (x1, y1), (x2, y2) = points[a], points[b]
+        dx, dy = x2 - x1, y2 - y1
+        norm = (dx * dx + dy * dy) ** 0.5 or 1e-12
+        best, idx = 0.0, -1
+        for i in range(a + 1, b):
+            x0, y0 = points[i]
+            d = abs(dy * x0 - dx * y0 + x2 * y1 - y2 * x1) / norm
+            if d > best:
+                best, idx = d, i
+        if idx != -1 and best > tol:
+            keep[idx] = True
+            stack += [(a, idx), (idx, b)]
+    return [p for p, k in zip(points, keep) if k]
+
+
+def fetch_lines(code: str) -> None:
+    iso = STATES[code][1]
+    features = []
+    for kind, qs in LINE_LAYERS.items():
+        try:
+            elements = overpass(iso, qs, "out geom")
+        except Exception as e:
+            print(f"  WARNING: skipped {kind} lines: {e}")
+            continue
+        time.sleep(2)
+        lines = []
+        for el in elements:
+            pts = [[round(g["lon"], 4), round(g["lat"], 4)] for g in el.get("geometry", []) if g]
+            pts = [p for i, p in enumerate(pts) if i == 0 or p != pts[i - 1]]
+            pts = simplify(pts, 0.0003)  # about 30 m
+            if len(pts) >= 2:
+                lines.append(pts)
+        features.append({"type": "Feature", "properties": {"kind": kind},
+                         "geometry": {"type": "MultiLineString", "coordinates": lines}})
+        print(f"lines: {kind}: {len(lines)} segments")
+    if features:
+        write_json(OUT / f"{code}-lines.geojson", {"type": "FeatureCollection",
+                                                   "fetched": dt.date.today().isoformat(), "features": features})
 
 
 # ------------------------------------------------------------------ basemap
@@ -218,5 +326,6 @@ if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
     fetch_counties(code)
     fetch_pois(code)
+    fetch_lines(code)
     if "--skip-basemap" not in sys.argv:
         fetch_basemap(code)

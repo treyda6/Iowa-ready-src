@@ -6,14 +6,15 @@
      data-state="{{ map_state }}"
      data-basemap="{{ 'yes' if m.basemap else 'no' }}"
      data-poi="{{ 'yes' if m.poi else 'no' }}"
-     data-counties="{{ 'yes' if m.counties else 'no' }}">
-  <div class="map-chips" id="map-chips" role="group" aria-label="Show on map">
-    <button type="button" class="chip" data-kind="hospital" aria-pressed="true"><span class="dot k-hospital"></span>Hospitals</button>
-    <button type="button" class="chip" data-kind="fire" aria-pressed="true"><span class="dot k-fire"></span>Fire</button>
-    <button type="button" class="chip" data-kind="police" aria-pressed="true"><span class="dot k-police"></span>Police</button>
-    <button type="button" class="chip" data-kind="shelter" aria-pressed="true"><span class="dot k-shelter"></span>Shelters</button>
-    <button type="button" class="chip" data-kind="airport" aria-pressed="true"><span class="dot k-airport"></span>Airports</button>
-    <button type="button" class="chip" data-kind="water" aria-pressed="false"><span class="dot k-water"></span>Water</button>
+     data-counties="{{ 'yes' if m.counties else 'no' }}"
+     data-lines="{{ 'yes' if m.lines else 'no' }}">
+  <div class="map-chips" id="map-chips" role="group" aria-label="Map layers">
+    <button type="button" class="chip chip-layers" id="layers-btn" aria-expanded="false" aria-controls="layers-panel"><svg class="ico" aria-hidden="true"><use href="{{ root }}icons/sprite.svg#i-layers"/></svg>Layers <span class="mono small" id="layers-count"></span></button>
+  </div>
+  <div class="layers-panel" id="layers-panel" hidden>
+    <div class="popover-head"><strong>Show on map</strong><button type="button" class="icon-btn" id="layers-close" aria-label="Close"><svg class="ico" aria-hidden="true"><use href="{{ root }}icons/sprite.svg#i-close"/></svg></button></div>
+    <div id="layers-groups"></div>
+    <p class="small dim">Schools, churches and community centers are places people often gather after a disaster, not official shelters. Towers, substations and dams are shown for orientation and hazard awareness only: stay off private property.</p>
   </div>
   <div id="map" class="map" role="region" aria-label="Map of Iowa"></div>
   <div class="map-hud mono" id="map-hud" aria-live="polite">

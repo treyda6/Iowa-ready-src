@@ -18,6 +18,7 @@
 <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
 <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9.5 6l6 6-6 6"/></symbol>
 <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 4l9 4.5-9 4.5-9-4.5L12 4z"/><path d="M3 12.5l9 4.5 9-4.5M3 16.5l9 4.5 9-4.5"/></symbol>
 <!-- area icons, keyed by area id -->
 <symbol id="i-water" viewBox="0 0 24 24"><path d="M12 3.5s-6 6.6-6 10.5a6 6 0 0012 0c0-3.9-6-10.5-6-10.5z"/></symbol>
 <symbol id="i-food" viewBox="0 0 24 24"><path d="M12 21V8"/><path d="M12 8c0-2.5 1.8-4.5 4-4.5 0 2.5-1.8 4.5-4 4.5zM12 8c0-2.5-1.8-4.5-4-4.5 0 2.5 1.8 4.5 4 4.5z"/><path d="M12 13.5c0-2.2 1.8-4 4-4 0 2.2-1.8 4-4 4zM12 13.5c0-2.2-1.8-4-4-4 0 2.2 1.8 4 4 4zM12 19c0-2.2 1.8-4 4-4 0 2.2-1.8 4-4 4zM12 19c0-2.2-1.8-4-4-4 0 2.2 1.8 4 4 4z"/></symbol>
