@@ -11,7 +11,7 @@
 <p class="small dim">Most significant first.</p>
 <ol class="hazard-list">
 {% for h in region.hazards %}
-  <li><strong>{{ h.name }}</strong>{% if h.where %} <span class="dim">· {{ h.where }}</span>{% endif %}<span class="block">{{ h.first }}</span></li>
+  <li>{% if h.url %}<a href="{{ root }}{{ h.url }}"><strong>{{ h.name }}</strong></a>{% else %}<strong>{{ h.name }}</strong>{% endif %}{% if h.where %} <span class="dim">· {{ h.where }}</span>{% endif %}<span class="block">{{ h.first }}</span></li>
 {% endfor %}
 </ol>
 
