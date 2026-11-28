@@ -189,6 +189,27 @@ def file_hash(path: Path) -> str:
 
 
 # ---------------------------------------------------------------- main build
+def load_library(path: Path) -> dict:
+    """Free library list (content/library.yml): validated so a typo fails the build."""
+    lib = load_yaml(path) or {}
+    need = {"shelf": ("title", "ia", "about"), "links": ("title", "url", "license", "about"),
+            "archives": ("name", "file", "size", "q"), "others": ("name", "what", "url"),
+            "not_free": ("name", "instead")}
+    for section, fields in need.items():
+        groups = lib.get(section) or []
+        if not groups:
+            raise BuildError(f"{path.name}: '{section}' is missing or empty")
+        items = [i for g in groups for i in g["items"]] if section in ("shelf", "archives") else groups
+        for i, it in enumerate(items):
+            for f in fields:
+                if not it.get(f):
+                    raise BuildError(f"{path.name}: {section} item {i + 1} ({it.get('title') or it.get('name')}) needs '{f}'")
+    for key in ("apps", "browser", "library", "files"):
+        if not (lib.get("kiwix") or {}).get(key):
+            raise BuildError(f"{path.name}: kiwix.{key} is missing")
+    return lib
+
+
 def build() -> dict:
     areas_list = load_yaml(CONTENT / "areas.yml")
     areas = {a["id"]: a for a in areas_list}
@@ -286,7 +307,9 @@ def build() -> dict:
                     raise BuildError(f"content/readiness.yml: link to unknown topic '{key}'")
                 it["url"] = topic_keys[key]
     render("tools.html", "tools/", readiness=readiness)
-    render("manuals.html", "manuals/")
+    library = load_library(CONTENT / "library.yml")
+    render("manuals.html", "manuals/", shelf=library["shelf"])
+    render("library.html", "library/", library=library)
     render("status.html", "status/", map_state="ia")
 
     # ---- training course (content/course/, logic in build/course.py)

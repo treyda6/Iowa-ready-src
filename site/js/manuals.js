@@ -122,9 +122,15 @@
   function iaFileUrl(id, name) {
     return "https://archive.org/download/" + encodeURIComponent(id) + "/" + name.split("/").map(encodeURIComponent).join("/");
   }
-  function pickIA(id) {
+  // With `want`, use that exact PDF (items such as MManuals hold thousands of files).
+  function pickIA(id, want) {
     return fetch("https://archive.org/metadata/" + encodeURIComponent(id)).then(function (r) { return r.json(); }).then(function (d) {
       var files = (d.files || []).filter(function (f) { return f.private !== "true" && f.private !== true; });
+      if (want) {
+        var base = want.replace(/\.pdf$/i, "");
+        return { pdf: files.filter(function (f) { return f.name === want; })[0],
+          txt: files.filter(function (f) { return f.name === base + "_djvu.txt"; })[0] };
+      }
       var pdfs = files.filter(function (f) { return /\.pdf$/i.test(f.name); });
       pdfs.sort(function (a, b) {
         var ao = a.source === "original" ? 1 : 0, bo = b.source === "original" ? 1 : 0;
@@ -141,8 +147,9 @@
   function save(r, msg, btn) {
     var record = { id: uid(), title: r.title, source: r.source === "ia" ? "Internet Archive" : "Wikimedia Commons",
       page: r.page, added: new Date().toISOString() };
+    if (r.core) record.core = r.core;
     msg("CHECKING FILES…");
-    var plan = r.source === "ia" ? pickIA(r.id).then(function (p) {
+    var plan = r.source === "ia" ? pickIA(r.id, r.file).then(function (p) {
       if (!p.pdf && !p.txt) throw new Error("nofile");
       return { pdf: p.pdf && iaFileUrl(r.id, p.pdf.name), size: p.pdf ? +p.pdf.size : 0, txt: p.txt && iaFileUrl(r.id, p.txt.name) };
     }) : Promise.resolve({ pdf: r.url, size: r.size || 0 });
@@ -183,6 +190,32 @@
     b.disabled = true;
     save(results[i], function (t, cls) { el.textContent = t; el.className = "mono small block " + (cls || ""); }, b)
       .then(function () { if (!el.classList.contains("green")) b.disabled = false; });
+  });
+
+  // ---------------------------------------------------------------- core library
+  // Curated public domain manuals listed on the page (content/library.yml).
+  function coreKey(b) { return b.dataset.ia + "/" + (b.dataset.file || ""); }
+  function markCore() {
+    var have = {};
+    saved.forEach(function (m) { if (m.core) have[m.core] = true; });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-core]"), function (b) {
+      if (b.dataset.busy) return;
+      var on = !!have[coreKey(b)];
+      b.disabled = on;
+      b.lastChild.textContent = on ? "Saved" : "Save offline";
+    });
+  }
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-core]");
+    if (!b) return;
+    var el = b.parentNode.querySelector("[data-core-msg]");
+    var msg = function (t, cls) { el.textContent = t; el.className = "mono small block " + (cls || ""); };
+    if (!navigator.onLine) return msg("OFFLINE. CONNECT TO SAVE THIS MANUAL.", "red");
+    b.disabled = true;
+    b.dataset.busy = "1";
+    save({ source: "ia", id: b.dataset.ia, file: b.dataset.file || "", title: b.dataset.title, core: coreKey(b),
+      page: "https://archive.org/details/" + encodeURIComponent(b.dataset.ia) }, msg, b)
+      .then(function () { delete b.dataset.busy; markCore(); });
   });
 
   // ---------------------------------------------------------------- import
@@ -239,6 +272,7 @@
     return all().then(function (list) {
       saved = (list || []).sort(function (a, b) { return a.title.localeCompare(b.title); });
       renderSaved();
+      markCore();
     }).catch(function () { $("man-saved-status").textContent = "THIS BROWSER CANNOT SAVE MANUALS (PRIVATE MODE?)."; });
   }
   $("man-filter").addEventListener("input", renderSaved);

@@ -1,0 +1,240 @@
+# Free library: public domain and free-to-download survival content.
+#
+# shelf:    small public domain PDFs on the Internet Archive. The Manuals page shows
+#           them with a one-tap "Save offline" button (archive.org allows the browser
+#           to download directly). `ia` is the item identifier; `file` is the exact
+#           PDF inside the item (leave it out to let the app pick the item's main PDF).
+#           Size is shown only where it was checked against the item's file list.
+# links:    free PDFs on sites that block in-app downloads: open, save, then import.
+# archives: big offline archives (Kiwix ZIM files and apps) that are far too large
+#           for this site. The Free library page links to them. Sizes are rough and
+#           change with each release; the Kiwix library shows the current size.
+# not_free: parts of paid bundles with no free source, and what to use instead.
+
+shelf:
+  - group: Survival
+    items:
+      - title: "FM 21-76 Survival (US Army, 1957)"
+        ia: FM21-76Survival1957
+        file: FM21-76Survival1957.pdf
+        size: 18.2 MB
+        about: The classic Army survival manual. Shelter, fire, water, food, travel and signaling.
+      - title: "MCRP 3-02F Survival (US Marine Corps)"
+        ia: MManuals
+        file: UsMarineCorps-Survival-Mcrp3-02f.pdf
+        about: Marine Corps survival reference, the same core skills in a newer edition.
+      - title: "Aviation Survival, Part 1: Survival elements, psychology and medicine"
+        ia: MManuals
+        file: AviationSurvivalPart1SurvivalElementsPsychologicalAspectsAndSurvivalMedicine.pdf
+        size: 2.5 MB
+        about: The will to survive, and treating injuries with no help coming.
+      - title: "Aviation Survival, Part 2: Protection from the environment"
+        ia: MManuals
+        file: AviationSurvivalPart2ProtectionFromTheEnvironment.pdf
+        size: 3.4 MB
+        about: Clothing, shelter and fire in cold, heat and wet.
+      - title: "Aviation Survival, Part 3: Sustenance"
+        ia: MManuals
+        file: AviationSurvivalPart3Sustenance.pdf
+        size: 5.6 MB
+        about: Finding and purifying water, and finding food in the wild.
+      - title: "Aviation Survival, Part 4: Direction finding, signaling and recovery"
+        ia: MManuals
+        file: AviationSurvivalPart4DirectionFindingSignalingAndRecovery.pdf
+        size: 2.2 MB
+        about: Finding north without a compass and getting rescuers to see you.
+      - title: "Nuclear War Survival Skills (Kearny, Oak Ridge National Laboratory)"
+        ia: Nuclear_War_Survival_Skills_Cresson_Kearny
+        file: Nuclear_War_Survival_Skills_Cresson_Kearny.pdf
+        about: Fallout shelters, ventilation, water and food storage. Its author allowed free copying.
+  - group: Medical
+    items:
+      - title: "Special Forces Medical Handbook (ST 31-91B)"
+        ia: MManuals
+        file: UsArmySpecialForcesMedicalHandbookSt31-91b_text.pdf
+        about: Deep field medicine reference for when there is no doctor.
+      - title: "Ranger Medic Handbook (US Army, 2007)"
+        ia: MManuals
+        file: rangermedichandbook2007.pdf
+        about: Trauma care step by step, written for medics.
+      - title: "Self-Aid and Buddy-Aid (US Army IS0877)"
+        ia: MManuals
+        file: SelfAidBuddyAidIs0877.pdf
+        about: "Basic first aid any adult can learn: bleeding, breathing, shock and burns."
+      - title: "Combat Lifesaver (US Army IS0871)"
+        ia: MManuals
+        file: CombatLifesaverIs0871.pdf
+        size: 2.4 MB
+        about: The step past first aid for a non-medic.
+      - title: "Communicable Diseases and Field Sanitation (US Army MD0535)"
+        ia: MManuals
+        file: CommunicableDiseasesAndFieldSanitationSubcourseMd0535Edition100.pdf
+        size: 1.6 MB
+        about: Keeping a group from getting sick when water and sewer are down.
+  - group: Water, food and home
+    items:
+      - title: "Complete Guide to Home Canning (USDA)"
+        ia: CAT30998639
+        about: The USDA's tested canning methods and times.
+      - title: "After a Flood: The First Steps"
+        ia: MManuals
+        file: AfterAFloodFirstStepsIrc.pdf
+        size: 0.2 MB
+        about: Safe re-entry and cleanup after a flood.
+      - title: "Drinking Water Still Construction"
+        ia: MManuals
+        file: DrinkingWaterStillConstruction.pdf
+        about: A one-page plan for a still to make safe drinking water.
+  - group: Navigation
+    items:
+      - title: "FM 3-25.26 Map Reading and Land Navigation (US Army)"
+        ia: MManuals
+        file: Fm3-25.26MapReadingAndLandNavigation.pdf
+        about: Maps, grid coordinates, compass use and finding your way on foot.
+
+links:
+  - title: "Are You Ready? An In-Depth Guide to Citizen Preparedness (FEMA)"
+    url: https://www.ready.gov/sites/default/files/2021-03/are-you-ready-guide.pdf
+    license: Public domain (US government)
+    about: FEMA's full household guide to every kind of disaster.
+  - title: "FM 3-05.70 Survival (US Army, 2002)"
+    url: https://biotech.law.lsu.edu/blaw/DOD/fm3-05-70.pdf
+    license: Public domain (US government)
+    about: The 2002 rewrite of FM 21-76, with color plant plates.
+  - title: "FM 21-76-1 Survival, Evasion and Recovery"
+    url: https://irp.fas.org/doddir/army/fm21-76-1.pdf
+    license: Public domain (US government)
+    about: A pocket-size survival quick reference.
+  - title: "Where There Is No Doctor (Hesperian)"
+    url: https://store.hesperian.org/HB/prod/B010R.html
+    license: Free to download from Hesperian; not public domain
+    about: The best-known village health care handbook. Hesperian offers it free as PDF chapters.
+  - title: "Military manuals collection (Internet Archive)"
+    url: https://archive.org/details/MManuals
+    license: Mostly public domain (US government)
+    about: Thousands more manuals. Search it from the Manuals page.
+
+kiwix:
+  apps: https://kiwix.org/en/applications/
+  browser: https://pwa.kiwix.org/
+  library: https://library.kiwix.org/
+  files: https://download.kiwix.org/zim/
+
+archives:
+  - module: Wikipedia
+    items:
+      - name: Wikipedia, English, with pictures
+        file: wikipedia_en_all_maxi
+        size: about 110 GB
+        q: wikipedia_en_all
+        note: All 7 million articles. Needs a large SD card or drive.
+      - name: Wikipedia, English, no pictures
+        file: wikipedia_en_all_nopic
+        size: about 50 GB
+        q: wikipedia_en_all
+        note: Same text, much smaller.
+      - name: Wikipedia, English, intros only
+        file: wikipedia_en_all_mini
+        size: about 12 GB
+        q: wikipedia_en_all
+        note: The first paragraph of every article. Fits on most phones.
+  - module: Medical wikis and guides
+    items:
+      - name: WikiMed (Wikipedia medicine)
+        file: wikipedia_en_medicine_maxi
+        size: about 2 GB
+        q: medicine
+        note: About 50,000 health and anatomy articles. The best single medical download.
+      - name: MDWiki
+        file: mdwiki_en_all
+        size: about 2 GB
+        q: mdwiki
+        note: Medical articles written and reviewed for offline use.
+  - module: Repair guides (iFixit)
+    items:
+      - name: iFixit repair guides
+        file: ifixit_en_all
+        size: about 3 GB
+        q: ifixit
+        note: Step-by-step repairs for vehicles, electronics and appliances.
+  - module: Q&A (Stack Exchange)
+    items:
+      - name: Home Improvement (DIY)
+        file: diy.stackexchange.com_en_all
+        size: about 2 GB
+        q: diy.stackexchange
+      - name: The Great Outdoors
+        file: outdoors.stackexchange.com_en_all
+        size: under 1 GB
+        q: outdoors.stackexchange
+      - name: Gardening and Landscaping
+        file: gardening.stackexchange.com_en_all
+        size: about 1 GB
+        q: gardening.stackexchange
+      - name: Seasoned Advice (cooking)
+        file: cooking.stackexchange.com_en_all
+        size: about 1 GB
+        q: cooking.stackexchange
+      - name: Sustainable Living
+        file: sustainability.stackexchange.com_en_all
+        size: under 1 GB
+        q: sustainability.stackexchange
+      - name: Amateur Radio
+        file: ham.stackexchange.com_en_all
+        size: under 1 GB
+        q: ham.stackexchange
+      - name: Motor Vehicle Maintenance and Repair
+        file: mechanics.stackexchange.com_en_all
+        size: about 1 GB
+        q: mechanics.stackexchange
+  - module: Books (Project Gutenberg)
+    items:
+      - name: Project Gutenberg, all English books
+        file: gutenberg_en_all
+        size: tens of GB
+        q: gutenberg
+        note: About 60,000 public domain books. Single books are free at gutenberg.org.
+  - module: Videos (TED)
+    items:
+      - name: TED talks by topic
+        file: "ted_*"
+        size: under 1 GB to a few GB each
+        q: ted
+        note: Pick topic sets such as agriculture, climate or health.
+  - module: Travel and reference
+    items:
+      - name: Wikivoyage
+        file: wikivoyage_en_all_maxi
+        size: about 1 GB
+        q: wikivoyage
+        note: Travel guides, useful for maps of towns and routes.
+      - name: Wiktionary
+        file: wiktionary_en_all_nopic
+        size: a few GB
+        q: wiktionary
+        note: Dictionary with translations, a free stand-in for a phrase book.
+
+others:
+  - name: World street maps
+    what: Organic Maps, a free offline map app built on OpenStreetMap. Download each state or country once on Wi-Fi.
+    url: https://organicmaps.app/
+  - name: National Park maps
+    what: The National Park Service publishes every park map free, as PDF and image files. Save the parks you plan to visit, then import them on the Manuals page.
+    url: https://www.nps.gov/carto/
+  - name: Repeater directory
+    what: RepeaterBook is free to search. Look up repeaters near home and along your routes, print the list to PDF, and import it on the Manuals page.
+    url: https://www.repeaterbook.com/
+  - name: Single public domain books
+    what: Project Gutenberg. Download single books as EPUB or plain text; plain text imports into Manuals.
+    url: https://www.gutenberg.org/
+  - name: Build your own offline server
+    what: Internet-in-a-Box is free, open source software that turns a Raspberry Pi into a Wi-Fi library serving the Kiwix archives above to every phone nearby. Paid survival drives are built on it.
+    url: https://internet-in-a-box.org/
+
+not_free:
+  - name: wikiHow
+    instead: wikiHow's license does not allow free redistribution, and the Kiwix mirror no longer lists an archive of it. Use iFixit, the Stack Exchange sets and Wikibooks instead.
+  - name: Ky Furneaux field guides
+    instead: Commercial books. The same skills are in FM 21-76, the Aviation Survival series and this app's topics.
+  - name: Paid-bundle exclusive eBooks
+    instead: Original works with no free version. This app's topics and training course cover livestock in disasters, fieldcraft and emergency radio.
