@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Your state · {{ app_name }}{% endblock %}
+{% block main %}
+<nav class="crumbs" aria-label="Breadcrumb"><a href="{{ root }}">Home</a><span class="sep" aria-hidden="true">/</span><span>Your state</span></nav>
+<h1>Your state</h1>
+<p class="lead">Pick where you live. The home page, region guide and map follow this choice. It stays on this phone and is never sent anywhere.</p>
+<p class="mono" id="region-current" role="status" aria-live="polite"></p>
+<form id="region-form" class="region-form">
+{% for r in regions %}
+  <fieldset>
+    <legend><a href="{{ root }}regions/{{ r.id }}/">{{ r.name }}</a></legend>
+    {% for code, name in r.state_names %}
+    <label class="region-opt"><input type="radio" name="region" value="{{ code }}"> {{ name }}</label>
+    {% endfor %}
+  </fieldset>
+{% endfor %}
+</form>
+{% endblock %}
+{% block scripts %}<script src="{{ root }}js/region-pick.js" defer></script>{% endblock %}

@@ -24,10 +24,21 @@ python -m http.server -d dist   # open http://localhost:8000
 | --- | --- |
 | `content/general/<area>/<slug>.md` | Topics that apply anywhere |
 | `content/states/<xx>/` | A state data pack (`state.yml` plus topics). Iowa is `ia`. |
+| `content/regions.yml` | All 50 states plus DC, each in one of 12 regions, with each region's hazards, climate, snakes and wildlife |
 | `content/areas.yml` | The 15 encyclopedia areas |
 | `content/glossary.yml` | Tap-to-define terms |
 | `build/build.py`, `build/templates/` | The build and page templates |
 | `site/` | App shell: CSS, JS, service worker, icons, manifest |
+
+## Regions and state packs
+
+Each person picks a home state on the "Your state" page (`region/`). It is stored on the device only, as `localStorage["ir-region"]` (a lowercase USPS code, default `ia`), and read through `window.IRRegion` in `site/js/region.js`. The map uses the same setting. Content resolves from most to least specific:
+
+1. **State pack** (`content/states/<code>/`): local topics, contacts and data. Iowa is the only complete pack so far.
+2. **Region guide** (`content/regions.yml`, rendered to `regions/<id>/`): the hazards to plan for, climate, venomous snakes and other wildlife.
+3. **General topics** (`content/general/`): these apply anywhere.
+
+A state without a pack gets its region guide and every general topic. When you add a pack under `content/states/<code>/`, it shows up for that state automatically. The build fails if a state is missing from a region, is listed in two regions, or names an unknown hazard.
 
 ## Writing a topic
 
