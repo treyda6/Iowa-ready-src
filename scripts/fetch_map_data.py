@@ -1,44 +1,55 @@
 #!/usr/bin/env python3
-"""Fetch the offline map data for a state pack. Runs in GitHub Actions (weekly
-and on manual builds), not on every push. Writes into data/maps/:
+"""Fetch the offline map data for the state packs listed in content/map_states.yml.
+Runs in GitHub Actions (weekly, or on a manual run), never on every push. Writes into
+data/maps/:
 
-  <state>-basemap.pmtiles   OpenStreetMap basemap (Protomaps build), zoom 0-12
-  <state>-counties.geojson  County outlines (US Census cartographic boundaries)
-  <state>-counties.json     County list: FIPS, name, SAME code, centroid
-  <state>-poi.geojson       Points: hospitals, fire, police, water, stores, towers...
-  <state>-lines.geojson     Power transmission lines and rail lines (simplified)
+  us-states.geojson        Outline of every state, shown at low zoom so you can pick one
+  <st>-counties.geojson    County outlines (US Census cartographic boundaries)
+  <st>-counties.json       County list (FIPS, name, SAME code, centroid) and the state's bbox
+  <st>-poi.json            Points: hospitals, fire, police, water, stores, towers... (compact)
+  <st>-lines.geojson       Power transmission lines and rail lines (simplified)
+  <st>-basemap.pmtiles     OpenStreetMap basemap (Protomaps build), zoom 0-<zoom>
+  <st>-basemap.json        Basemap source, date, zoom and size
 
-Usage: python scripts/fetch_map_data.py ia [--skip-basemap]
-All sources are free and need no account. The pmtiles CLI must be on PATH
-for the basemap step.
+Usage: python scripts/fetch_map_data.py [all | ia ne mn ...] [--skip-basemap] [--skip-osm]
+
+Points and lines come from Geofabrik's daily state extracts of OpenStreetMap, filtered
+with osmium (`osmium-tool` and the `osmium` Python package), so the build never queries
+the shared Overpass servers. A state that fails keeps its previous files, and the run
+carries on with the next state; the exit code is 1 if any state failed.
+All sources are free and need no account. The pmtiles CLI must be on PATH for basemaps.
 """
 from __future__ import annotations
 
+import concurrent.futures as cf
 import datetime as dt
 import io
 import json
+import re
+import shutil
 import subprocess
 import sys
 import time
-import urllib.error
-import urllib.parse
+import traceback
 import urllib.request
 import zipfile
 from pathlib import Path
 
 import shapefile  # pyshp
+import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "data" / "maps"
-UA = {"User-Agent": "iowa-ready-build/1.0 (static site build)"}
+RAW = ROOT / "data" / "raw"   # downloaded extracts; deleted after each state
+UA = {"User-Agent": "iowa-ready-build/2.0 (static site build)"}
+CONFIG = yaml.safe_load((ROOT / "content" / "map_states.yml").read_text(encoding="utf-8"))
+STATES: dict[str, dict] = CONFIG["states"]
+GEOFABRIK = "https://download.geofabrik.de/north-america/us/{}-latest.osm.pbf"
+MAX_FILE = 95 * 1048576   # GitHub refuses files over 100 MB, so no single file may pass this
 
-STATES = {
-    # code: (FIPS, ISO 3166-2, bbox west,south,east,north with a small margin)
-    "ia": ("19", "US-IA", (-96.75, 40.30, -90.05, 43.60)),
-}
-
-# Point layers, all fetched in one Overpass request. `core` kinds must come back
-# with data or the file is not written (the build then keeps last week's copy).
+# Point layers. Filters use Overpass syntax (`nwr` = any element, `way` = ways only) and
+# are evaluated here against the OSM extract. `core` kinds must come back with data or the
+# state's point file is not written (the build then keeps last week's copy).
 # Keep the kind ids in step with KINDS in site/js/map.js.
 NAMED_PARK = "State Park|County Park|Recreation Area|Wildlife|Preserve|Wetland|Prairie|Marsh"
 POI_LAYERS = {
@@ -46,13 +57,13 @@ POI_LAYERS = {
     "hospital": {"core": True, "name": "Hospital", "q": ['nwr["amenity"="hospital"]']},
     "pharmacy": {"name": "Pharmacy", "q": ['nwr["amenity"="pharmacy"]', 'nwr["healthcare"="pharmacy"]']},
     "fire": {"core": True, "name": "Fire station", "q": ['nwr["amenity"="fire_station"]']},
-    "police": {"core": True, "name": "Police", "q": ['nwr["amenity"="police"]']},
-    "shelter": {"core": True, "name": "Shelter", "q": ['nwr["social_facility"="shelter"]',
-                                                       'nwr["emergency"="assembly_point"]']},
-    "airport": {"core": True, "name": "Airfield",
+    "police": {"name": "Police", "q": ['nwr["amenity"="police"]']},
+    "shelter": {"name": "Shelter", "q": ['nwr["social_facility"="shelter"]',
+                                         'nwr["emergency"="assembly_point"]']},
+    "airport": {"name": "Airfield",
                 "q": ['nwr["aeroway"="aerodrome"]["access"!="private"]["aerodrome:type"!="private"]']},
     # Water
-    "water": {"core": True, "name": "Drinking water",
+    "water": {"name": "Drinking water",
               "q": ['nwr["amenity"="drinking_water"]', 'nwr["amenity"="water_point"]',
                     'nwr["man_made"="water_tap"]["drinking_water"="yes"]']},
     "spring": {"name": "Spring", "q": ['nwr["natural"="spring"]']},
@@ -89,14 +100,11 @@ LINE_LAYERS = {
     "powerline": ['way["power"="line"]'],
     "rail": ['way["railway"="rail"]["service"!~"."]["usage"!~"^(industrial|military|test)$"]'],
 }
-# Public Overpass servers, tried in turn. The main one often answers 502/504 when busy.
-OVERPASS = ["https://overpass-api.de/api/interpreter",
-            "https://overpass.private.coffee/api/interpreter",
-            "https://maps.mail.ru/osm/tools/overpass/api/interpreter"]
 
 
-def get(url: str, data: bytes | None = None, timeout: int = 300) -> bytes:
-    req = urllib.request.Request(url, data=data, headers=UA)
+# ------------------------------------------------------------------ helpers
+def get(url: str, timeout: int = 300) -> bytes:
+    req = urllib.request.Request(url, headers=UA)
     for attempt in range(4):
         try:
             with urllib.request.urlopen(req, timeout=timeout) as r:
@@ -109,8 +117,25 @@ def get(url: str, data: bytes | None = None, timeout: int = 300) -> bytes:
     raise RuntimeError("unreachable")
 
 
+def download(url: str, dest: Path) -> None:
+    """Stream a large file to disk, with retries."""
+    req = urllib.request.Request(url, headers=UA)
+    for attempt in range(4):
+        try:
+            with urllib.request.urlopen(req, timeout=600) as r, dest.open("wb") as f:
+                shutil.copyfileobj(r, f, 1 << 20)
+            return
+        except Exception as e:
+            if attempt == 3:
+                raise
+            print(f"  retry {url}: {e}")
+            time.sleep(20 * (attempt + 1))
+
+
 def write_json(path: Path, data) -> None:
-    path.write_text(json.dumps(data, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    tmp.write_text(json.dumps(data, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
+    tmp.replace(path)
 
 
 def rnd(coords, nd=4):
@@ -119,130 +144,231 @@ def rnd(coords, nd=4):
     return [rnd(c, nd) for c in coords]
 
 
-# ------------------------------------------------------------------ counties
-def fetch_counties(code: str) -> None:
-    fips = STATES[code][0]
-    url = None
+def census_zip(name: str) -> tuple[str, zipfile.ZipFile]:
+    """Newest published vintage of a Census cartographic boundary file."""
     year = dt.date.today().year
-    for y in range(year, year - 6, -1):  # newest published vintage
-        candidate = f"https://www2.census.gov/geo/tiger/GENZ{y}/shp/cb_{y}_us_county_500k.zip"
+    for y in range(year, year - 6, -1):
+        url = f"https://www2.census.gov/geo/tiger/GENZ{y}/shp/cb_{y}_us_{name}.zip"
         try:
-            blob = get(candidate)
-            url = candidate
-            break
+            return url, zipfile.ZipFile(io.BytesIO(get(url)))
         except Exception:
             continue
-    if not url:
-        raise RuntimeError("no Census county file found")
-    print(f"counties: {url}")
-    z = zipfile.ZipFile(io.BytesIO(blob))
+    raise RuntimeError(f"no Census {name} file found")
+
+
+def shp_records(z: zipfile.ZipFile):
     base = [n[:-4] for n in z.namelist() if n.endswith(".shp")][0]
     r = shapefile.Reader(shp=io.BytesIO(z.read(base + ".shp")), dbf=io.BytesIO(z.read(base + ".dbf")),
                          shx=io.BytesIO(z.read(base + ".shx")))
     fields = [f[0] for f in r.fields[1:]]
-    features, counties = [], []
     for sr in r.iterShapeRecords():
-        rec = dict(zip(fields, sr.record))
-        if rec["STATEFP"] != fips:
+        yield dict(zip(fields, sr.record)), sr.shape
+
+
+# ------------------------------------------------------------------ counties and outlines
+def fetch_boundaries(codes: list[str]) -> None:
+    url, z = census_zip("county_500k")
+    print(f"counties: {url}")
+    by_fips = {s["fips"]: c for c, s in STATES.items() if c in codes}
+    features = {c: [] for c in by_fips.values()}
+    counties = {c: [] for c in by_fips.values()}
+    bbox = {c: [180.0, 90.0, -180.0, -90.0] for c in by_fips.values()}
+    for rec, shape in shp_records(z):
+        code = by_fips.get(rec["STATEFP"])
+        if not code:
             continue
-        geom = sr.shape.__geo_interface__
+        geom = shape.__geo_interface__
         geom = {"type": geom["type"], "coordinates": rnd(geom["coordinates"])}
-        geoid = rec["GEOID"]
-        name = rec["NAME"]
-        xs = [p[0] for p in sr.shape.points]
-        ys = [p[1] for p in sr.shape.points]
+        geoid, name = rec["GEOID"], rec["NAME"]
+        # Alaska's Aleutians cross the 180th meridian; keep the box on the western side.
+        xs = [p[0] for p in shape.points if p[0] < 0] or [p[0] for p in shape.points]
+        ys = [p[1] for p in shape.points]
         center = [round((min(xs) + max(xs)) / 2, 4), round((min(ys) + max(ys)) / 2, 4)]
-        features.append({"type": "Feature", "properties": {"name": name, "fips": geoid}, "geometry": geom})
-        counties.append({"name": name, "fips": geoid, "same": "0" + geoid, "center": center})
-    counties.sort(key=lambda c: c["name"])
-    write_json(OUT / f"{code}-counties.geojson", {"type": "FeatureCollection", "features": features})
-    write_json(OUT / f"{code}-counties.json", {"source": url, "fetched": dt.date.today().isoformat(),
-                                               "counties": counties})
-    print(f"  {len(counties)} counties")
-
-
-# ------------------------------------------------------------------ POIs
-def overpass(iso: str, layers: dict, out: str) -> dict[str, list[dict]]:
-    """Fetch several layers in ONE Overpass request (one request is far kinder to the
-    shared servers than one per layer). Before each layer's results the query emits a
-    marker element (`make marker kind=...`), so the output can be split back by kind."""
-    body = "".join(f'make marker kind="{kind}";out;({"".join(q + "(area.s);" for q in qs)});{out};'
-                   for kind, qs in layers.items())
-    query = f'[out:json][timeout:600][maxsize:1073741824];area["ISO3166-2"="{iso}"]->.s;{body}'
-    data = urllib.parse.urlencode({"data": query}).encode()
-    last = None
-    for rnd_ in range(2):
-        for server in OVERPASS:
-            try:
-                req = urllib.request.Request(server, data=data, headers=UA)
-                with urllib.request.urlopen(req, timeout=900) as r:
-                    elements = json.loads(r.read())["elements"]
-                break
-            except urllib.error.HTTPError as e:
-                if e.code == 400:  # a bad query will not get better on another server
-                    raise RuntimeError(f"Overpass rejected the query: {e.read()[:800]!r}") from e
-                last = e
-                print(f"  overpass {server}: {e}")
-            except Exception as e:
-                last = e
-                print(f"  overpass {server}: {e}")
-                time.sleep(30 * (rnd_ + 1))
-        else:
+        b = bbox[code]
+        bbox[code] = [min(b[0], min(xs)), min(b[1], min(ys)), max(b[2], max(xs)), max(b[3], max(ys))]
+        features[code].append({"type": "Feature", "properties": {"name": name, "fips": geoid}, "geometry": geom})
+        counties[code].append({"name": name, "fips": geoid, "same": "0" + geoid, "center": center})
+    for code in by_fips.values():
+        if not counties[code]:
+            print(f"  WARNING: {code}: no counties in the Census file")
             continue
-        break
-    else:
-        raise RuntimeError(f"all Overpass servers failed: {last}")
-    by_kind: dict[str, list[dict]] = {k: [] for k in layers}
-    kind = None
-    for el in elements:
-        if el.get("type") == "marker":
-            kind = el.get("tags", {}).get("kind")
-        elif kind in by_kind:
-            by_kind[kind].append(el)
-    if not any(by_kind.values()):
-        raise RuntimeError("Overpass returned no data")
-    return by_kind
+        counties[code].sort(key=lambda c: c["name"])
+        w, s, e, n = bbox[code]
+        box = [round(max(-180, w - 0.1), 3), round(s - 0.1, 3), round(min(180, e + 0.1), 3), round(n + 0.1, 3)]
+        write_json(OUT / f"{code}-counties.geojson", {"type": "FeatureCollection", "features": features[code]})
+        write_json(OUT / f"{code}-counties.json", {"source": url, "fetched": dt.date.today().isoformat(),
+                                                   "bbox": box, "counties": counties[code]})
+    print(f"  {sum(len(v) for v in counties.values())} counties in {len(codes)} states")
+
+    url, z = census_zip("state_20m")
+    by_fips = {s["fips"]: c for c, s in STATES.items()}
+    out = []
+    for rec, shape in shp_records(z):
+        code = by_fips.get(rec["STATEFP"])
+        if not code:
+            continue
+        geom = shape.__geo_interface__
+        out.append({"type": "Feature", "properties": {"code": code, "name": STATES[code]["name"]},
+                    "geometry": {"type": geom["type"], "coordinates": rnd(geom["coordinates"], 3)}})
+    write_json(OUT / "us-states.geojson", {"type": "FeatureCollection", "source": url, "features": out})
+    print(f"state outlines: {len(out)}")
 
 
-def fetch_pois(code: str) -> None:
-    iso = STATES[code][1]
-    results = overpass(iso, {k: layer["q"] for k, layer in POI_LAYERS.items()}, "out center tags")
-    features, seen, counts = [], set(), {}
+def state_bbox(code: str) -> list[float]:
+    return json.loads((OUT / f"{code}-counties.json").read_text())["bbox"]
+
+
+# ------------------------------------------------------------------ OSM filters
+COND = re.compile(r'\["([^"]+)"(?:(=|!=|~|!~)"([^"]*)")?\]')
+
+
+def parse_query(q: str) -> tuple[str, list[tuple[str, str, str]]]:
+    kind = q[:q.index("[")]
+    if kind not in ("nwr", "way"):
+        raise ValueError(f"unsupported element type in {q}")
+    conds = COND.findall(q)
+    if "".join(f'["{k}"' + (f'{op}"{v}"' if op else "") + "]" for k, op, v in conds) != q[len(kind):]:
+        raise ValueError(f"could not parse filter {q}")
+    return kind, [(k, op, re.compile(v) if "~" in op else v) for k, op, v in conds]
+
+
+def matches(tags: dict, conds) -> bool:
+    for k, op, v in conds:
+        val = tags.get(k)
+        if op == "":
+            ok = val is not None
+        elif op == "=":
+            ok = val == v
+        elif op == "!=":
+            ok = val != v
+        elif op == "~":
+            ok = val is not None and v.search(val) is not None
+        else:  # !~
+            ok = val is None or v.search(val) is None
+        if not ok:
+            return False
+    return True
+
+
+POI_FILTERS = {k: [parse_query(q) for q in layer["q"]] for k, layer in POI_LAYERS.items()}
+LINE_FILTERS = {k: [parse_query(q) for q in qs] for k, qs in LINE_LAYERS.items()}
+
+
+def osmium_expressions() -> list[str]:
+    """A loose pre-filter for `osmium tags-filter`: the first key (=value) of each filter.
+    The exact filters are applied afterwards in Python."""
+    exprs = set()
+    for filters in list(POI_FILTERS.values()) + list(LINE_FILTERS.values()):
+        for kind, conds in filters:
+            t = "nwr" if kind == "nwr" else "w"
+            eq = [(k, v) for k, op, v in conds if op == "="]
+            alts = [(k, m.group(1).replace("|", ",")) for k, op, v in conds
+                    if op == "~" and (m := re.fullmatch(r"\^\(([\w|]+)\)\$", v.pattern))]
+            if eq:
+                exprs.add(f"{t}/{eq[0][0]}={eq[0][1]}")
+            elif alts:
+                exprs.add(f"{t}/{alts[0][0]}={alts[0][1]}")
+            else:
+                exprs.add(f"{t}/{conds[0][0]}")
+    return sorted(exprs)
+
+
+# ------------------------------------------------------------------ points and lines
+def fetch_osm(code: str) -> None:
+    import osmium  # only the data job needs it
+
+    RAW.mkdir(parents=True, exist_ok=True)
+    url = GEOFABRIK.format(STATES[code]["geofabrik"])
+    raw, small = RAW / f"{code}.osm.pbf", RAW / f"{code}-filtered.osm.pbf"
+    t0 = time.time()
+    download(url, raw)
+    print(f"  {code}: downloaded {raw.stat().st_size / 1048576:.0f} MB in {time.time() - t0:.0f}s")
+    exprs = RAW / "filters.txt"
+    exprs.write_text("\n".join(osmium_expressions()) + "\n")
+    subprocess.run(["osmium", "tags-filter", str(raw), "-e", str(exprs), "-o", str(small), "-O",
+                    "--no-progress"], check=True)
+    raw.unlink()
+
+    pois: dict[str, list] = {k: [] for k in POI_LAYERS}
+    lines: dict[str, list] = {k: [] for k in LINE_LAYERS}
+
+    def poi(tags: dict, typ: str, lon: float, lat: float) -> None:
+        for kind, filters in POI_FILTERS.items():
+            if any((f == "nwr" or typ == "way") and matches(tags, c) for f, c in filters):
+                pois[kind].append((tags, lon, lat))
+
+    class Handler(osmium.SimpleHandler):
+        def node(self, n):
+            if len(n.tags) and n.location.valid():
+                poi({t.k: t.v for t in n.tags}, "node", n.location.lon, n.location.lat)
+
+        def way(self, w):
+            if not len(w.tags):
+                return
+            tags = {t.k: t.v for t in w.tags}
+            pts = [(nd.location.lon, nd.location.lat) for nd in w.nodes if nd.location.valid()]
+            if not pts:
+                return
+            xs, ys = [p[0] for p in pts], [p[1] for p in pts]
+            poi(tags, "way", (min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2)
+            for kind, filters in LINE_FILTERS.items():
+                if any(matches(tags, c) for _, c in filters):
+                    lines[kind].append([[round(x, 4), round(y, 4)] for x, y in pts])
+
+        def area(self, a):
+            if a.from_way() or not len(a.tags):  # closed ways were handled in way()
+                return
+            xs, ys = [], []
+            for ring in a.outer_rings():
+                for nd in ring:
+                    if nd.location.valid():
+                        xs.append(nd.location.lon)
+                        ys.append(nd.location.lat)
+            if xs:
+                poi({t.k: t.v for t in a.tags}, "relation", (min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2)
+
+    Handler().apply_file(str(small), locations=True)
+    small.unlink()
+    write_pois(code, pois, url)
+    write_lines(code, lines, url)
+    print(f"  {code}: points and lines done in {time.time() - t0:.0f}s")
+
+
+def write_pois(code: str, results: dict, url: str) -> None:
+    """Compact point file: {"kinds": [...], "points": [[kind index, lon, lat, name, extras?], ...]}.
+    `name` is null when the place has no name (the map shows the layer name instead)."""
+    kinds = list(POI_LAYERS)
+    rows, seen, counts = [], set(), {}
     for kind, layer in POI_LAYERS.items():
         if layer.get("core") and not results[kind]:
-            raise RuntimeError(f"no {kind} points came back; refusing to write a partial file")
-        for el in results[kind]:
-            tags = el.get("tags", {})
-            if el["type"] == "node":
-                lon, lat = el["lon"], el["lat"]
-            elif "center" in el:
-                lon, lat = el["center"]["lon"], el["center"]["lat"]
-            else:
-                continue
-            name = tags.get("name") or layer["name"]
-            key = (kind, name, round(lon, 3), round(lat, 3))
+            raise RuntimeError(f"{code}: no {kind} points; refusing to write a partial file")
+        for tags, lon, lat in results[kind]:
+            name = tags.get("name")
+            key = (kind, name or "", round(lon, 3), round(lat, 3))
             if key in seen:  # the same place mapped as a point and an outline
                 continue
             seen.add(key)
-            props = point_props(kind, layer, tags, name)
-            features.append({"type": "Feature", "properties": props,
-                             "geometry": {"type": "Point", "coordinates": [round(lon, 5), round(lat, 5)]}})
+            row = [kinds.index(kind), round(lon, 5), round(lat, 5), name]
+            extra = point_props(kind, tags, name or layer["name"])
+            if extra:
+                row.append(extra)
+            rows.append(row)
             counts[kind] = counts.get(kind, 0) + 1
-    features.sort(key=lambda f: (f["properties"]["kind"], f["properties"]["name"]))
-    write_json(OUT / f"{code}-poi.geojson", {"type": "FeatureCollection", "fetched": dt.date.today().isoformat(),
-                                             "features": features})
-    print(f"POIs: {counts}")
+    rows.sort(key=lambda r: (r[0], r[3] or ""))
+    write_json(OUT / f"{code}-poi.json", {"source": url, "fetched": dt.date.today().isoformat(),
+                                          "kinds": kinds, "points": rows})
+    print(f"  {code}: {len(rows)} points: {counts}")
 
 
-def point_props(kind: str, layer: dict, tags: dict, name: str) -> dict:
-    props = {"kind": kind, "name": name}
+def point_props(kind: str, tags: dict, name: str) -> dict:
+    props = {}
     addr = " ".join(x for x in [tags.get("addr:housenumber"), tags.get("addr:street")] if x)
     city = tags.get("addr:city")
     if addr or city:
         props["addr"] = ", ".join(x for x in [addr, city] if x)
     if tags.get("phone") or tags.get("contact:phone"):
         props["phone"] = tags.get("phone") or tags.get("contact:phone")
-    if layer.get("hours") and tags.get("opening_hours"):
+    if POI_LAYERS[kind].get("hours") and tags.get("opening_hours"):
         props["hours"] = tags["opening_hours"]
     if kind == "hospital" and tags.get("emergency") in ("yes", "no"):
         props["er"] = tags["emergency"]
@@ -274,7 +400,6 @@ def point_props(kind: str, layer: dict, tags: dict, name: str) -> dict:
     return props
 
 
-# ------------------------------------------------------------------ lines
 def simplify(points: list, tol: float) -> list:
     """Douglas-Peucker on [lon, lat] pairs; tol is in degrees."""
     if len(points) < 3:
@@ -299,26 +424,19 @@ def simplify(points: list, tol: float) -> list:
     return [p for p, k in zip(points, keep) if k]
 
 
-def fetch_lines(code: str) -> None:
-    iso = STATES[code][1]
-    try:
-        results = overpass(iso, LINE_LAYERS, "out geom")
-    except Exception as e:  # lines are a nice-to-have; keep any older file
-        print(f"  WARNING: skipped line layers: {e}")
-        return
+def write_lines(code: str, results: dict, url: str) -> None:
     features = []
-    for kind, elements in results.items():
-        lines = []
-        for el in elements:
-            pts = [[round(g["lon"], 4), round(g["lat"], 4)] for g in el.get("geometry", []) if g]
+    for kind, raw_lines in results.items():
+        out = []
+        for pts in raw_lines:
             pts = [p for i, p in enumerate(pts) if i == 0 or p != pts[i - 1]]
             pts = simplify(pts, 0.0003)  # about 30 m
             if len(pts) >= 2:
-                lines.append(pts)
+                out.append(pts)
         features.append({"type": "Feature", "properties": {"kind": kind},
-                         "geometry": {"type": "MultiLineString", "coordinates": lines}})
-        print(f"lines: {kind}: {len(lines)} segments")
-    write_json(OUT / f"{code}-lines.geojson", {"type": "FeatureCollection",
+                         "geometry": {"type": "MultiLineString", "coordinates": out}})
+        print(f"  {code}: lines: {kind}: {len(out)} segments")
+    write_json(OUT / f"{code}-lines.geojson", {"type": "FeatureCollection", "source": url,
                                                "fetched": dt.date.today().isoformat(), "features": features})
 
 
@@ -338,25 +456,77 @@ def latest_protomaps_build() -> str:
     raise RuntimeError("no Protomaps build found in the last 3 weeks")
 
 
-def fetch_basemap(code: str, maxzoom: int = 12) -> None:
-    w, s, e, n = STATES[code][2]
-    url = latest_protomaps_build()
+def fetch_basemap(code: str, url: str) -> None:
+    w, s, e, n = state_bbox(code)
+    zoom = STATES[code].get("zoom", CONFIG["zoom"])
     out = OUT / f"{code}-basemap.pmtiles"
-    print(f"basemap: extracting {url} -> {out.name} (z0-{maxzoom})")
-    subprocess.run(["pmtiles", "extract", url, str(out), f"--bbox={w},{s},{e},{n}",
-                    f"--maxzoom={maxzoom}", "--download-threads=4"], check=True)
-    meta = {"source": url, "fetched": dt.date.today().isoformat(), "maxzoom": maxzoom,
-            "bytes": out.stat().st_size}
-    write_json(OUT / f"{code}-basemap.json", meta)
-    print(f"  {meta['bytes'] / 1048576:.1f} MB")
+    tmp = OUT / f"{code}-basemap.pmtiles.tmp"
+    while True:
+        t0 = time.time()
+        subprocess.run(["pmtiles", "extract", url, str(tmp), f"--bbox={w},{s},{e},{n}",
+                        f"--maxzoom={zoom}", "--download-threads=4"], check=True,
+                       stdout=subprocess.DEVNULL)
+        size = tmp.stat().st_size
+        print(f"  {code}: basemap z0-{zoom}: {size / 1048576:.1f} MB in {time.time() - t0:.0f}s")
+        if size <= MAX_FILE or zoom <= 8:
+            break
+        zoom -= 1  # too big for one file on GitHub: drop a zoom level and try again
+    tmp.replace(out)
+    write_json(OUT / f"{code}-basemap.json", {"source": url, "fetched": dt.date.today().isoformat(),
+                                              "maxzoom": zoom, "bytes": size})
+
+
+# ------------------------------------------------------------------ main
+def main(argv: list[str]) -> int:
+    args = [a.lower() for a in argv if not a.startswith("--")]
+    codes = list(STATES) if not args or args == ["all"] else args
+    unknown = [c for c in codes if c not in STATES]
+    if unknown:
+        print(f"unknown state codes: {unknown}")
+        return 2
+    OUT.mkdir(parents=True, exist_ok=True)
+    failed: dict[str, list[str]] = {}
+
+    def fail(code: str, step: str) -> None:
+        traceback.print_exc()
+        failed.setdefault(code, []).append(step)
+
+    try:
+        fetch_boundaries(codes)
+    except Exception:
+        fail("all", "counties")
+    ready = [c for c in codes if (OUT / f"{c}-counties.json").exists()]
+
+    pool, jobs = None, {}
+    if "--skip-basemap" not in argv:
+        try:
+            url = latest_protomaps_build()
+            print(f"basemap source: {url}")
+            pool = cf.ThreadPoolExecutor(max_workers=3)
+            jobs = {pool.submit(fetch_basemap, c, url): c for c in ready}
+        except Exception:
+            fail("all", "basemap")
+    if "--skip-osm" not in argv:
+        for code in ready:
+            print(f"osm: {code}")
+            try:
+                fetch_osm(code)
+            except Exception:
+                fail(code, "points")
+    for job in cf.as_completed(jobs):
+        try:
+            job.result()
+        except Exception:
+            fail(jobs[job], "basemap")
+    if pool:
+        pool.shutdown()
+    shutil.rmtree(RAW, ignore_errors=True)
+    if failed:
+        print("FAILED (previous files kept): " + ", ".join(f"{c}: {'/'.join(s)}" for c, s in failed.items()))
+        return 1
+    print("all states fetched")
+    return 0
 
 
 if __name__ == "__main__":
-    args = [a for a in sys.argv[1:] if not a.startswith("--")]
-    code = args[0] if args else "ia"
-    OUT.mkdir(parents=True, exist_ok=True)
-    fetch_counties(code)
-    fetch_pois(code)
-    fetch_lines(code)
-    if "--skip-basemap" not in sys.argv:
-        fetch_basemap(code)
+    sys.exit(main(sys.argv[1:]))

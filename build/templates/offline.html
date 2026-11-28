@@ -11,7 +11,13 @@
     <div><dt>STORAGE USED</dt><dd id="off-used">—</dd></div>
   </dl>
   <fieldset class="packs" id="off-packs"><legend class="mono">PACKS</legend></fieldset>
-  <button type="button" class="btn btn-primary" id="off-download"><svg class="ico" aria-hidden="true"><use href="{{ root }}icons/sprite.svg#i-download"/></svg>Download everything for offline</button>
+  <fieldset class="packs" id="off-states-box" hidden><legend class="mono">STATE MAPS</legend>
+    <p class="small dim">Each state is its own download. Your home state and the states you turned on in the map are ticked. Tick the states you live in, travel through or might need to get home across.</p>
+    <input type="search" class="states-filter" id="off-states-filter" placeholder="Find a state" aria-label="Find a state">
+    <div class="packs-states" id="off-states"></div>
+    <button type="button" class="link-btn small" id="off-remove" hidden>Remove unticked state maps from this device</button>
+  </fieldset>
+  <button type="button" class="btn btn-primary" id="off-download"><svg class="ico" aria-hidden="true"><use href="{{ root }}icons/sprite.svg#i-download"/></svg>Download for offline</button>
   <progress id="off-progress" max="100" value="0" hidden></progress>
   <p class="mono" id="off-msg" role="status" aria-live="polite"></p>
 </section>

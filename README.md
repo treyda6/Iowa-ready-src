@@ -25,6 +25,7 @@ python -m http.server -d dist   # open http://localhost:8000
 | `content/general/<area>/<slug>.md` | Topics that apply anywhere |
 | `content/states/<xx>/` | A state data pack (`state.yml` plus topics). Iowa is `ia`. |
 | `content/areas.yml` | The 15 encyclopedia areas |
+| `content/map_states.yml` | Map state packs: all 50 states and DC, default state, basemap zoom |
 | `content/glossary.yml` | Tap-to-define terms |
 | `build/build.py`, `build/templates/` | The build and page templates |
 | `site/` | App shell: CSS, JS, service worker, icons, manifest |
@@ -87,6 +88,14 @@ reviewed: 2026-11-28
 ```
 
 Links work as in topics, plus `[text](chapter:slug)` to another chapter. A chapter is complete when the learner scores 80% or more on the quiz and reveals and self-grades every scenario. Progress and written answers are stored only on the device (IndexedDB key `course`), so the encrypted backup includes them. "Copy for AI coach" copies the problem, the learner's answer and the grading points to the clipboard for pasting into any AI chat; the app itself never calls an AI or a server.
+
+## Map data
+
+Every state has its own map pack: a street basemap (Protomaps, from OpenStreetMap), points such as hospitals, water, fuel and shelters, power and rail lines, and county lines. The map page has a States picker: the home state is always shown and others can be added on top. The Offline page lists each state as a separate download with its size.
+
+Map data is heavy, so it is not fetched on every push. The `data` job in `build.yml` runs on the Sunday schedule, or when you run the workflow by hand with "Re-download map data" ticked (optionally only for some states, such as `ia ne`). It downloads each state's OpenStreetMap extract from Geofabrik, filters it with osmium, cuts the basemap with `pmtiles extract`, and stores everything in the Actions cache. Every other build restores the newest cached copy. A state that fails keeps last week's files.
+
+Size: GitHub Pages sites must stay under 1 GB and files under 100 MB. Street maps for most states stop at zoom 10 (highways, main roads, towns); the default state goes to zoom 12 (every street). `scripts/check_map_data.py` prints a size table on every build; if map data passes 900 MB it drops the largest optional street maps and warns. Raise `zoom` for a state in `content/map_states.yml` only when the report shows room.
 
 ## Offline
 

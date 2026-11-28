@@ -5,7 +5,8 @@
   var base = new URL(root, location.href);
   var $ = function (id) { return document.getElementById(id); };
   var CACHE = { core: "ir-content", content: "ir-content", maps: "ir-maps" };
-  var PACK_LABEL = { core: "App and search", content: "Encyclopedia topics", maps: "Offline Iowa map (viewer, streets, points)" };
+  function cacheOf(p) { return CACHE[p] || (p.indexOf("map-") === 0 ? "ir-maps" : "ir-content"); }
+  var PACK_LABEL = { core: "App and search", content: "Encyclopedia topics", maps: "Map viewer and state outlines" };
   var manifest = null;
 
   function fmt(bytes) {
@@ -24,7 +25,15 @@
   }
 
   function selectedPacks() {
-    return Array.prototype.map.call(document.querySelectorAll("#off-packs input:checked"), function (i) { return i.value; });
+    return Array.prototype.map.call(document.querySelectorAll("#off-packs input:checked, #off-states input:checked"), function (i) { return i.value; });
+  }
+  // A state pack counts as saved when any of its files has been downloaded before.
+  function isSaved(p, hashes) { return manifest.packs[p].files.some(function (f) { return hashes[f.url]; }); }
+  function wantedStates() {
+    var out = [];
+    try { var h = window.IRRegion && IRRegion.get ? IRRegion.get() : null; out.push(h || manifest.defaultState); } catch (e) { out.push(manifest.defaultState); }
+    getJSON("ir-map-states", []).forEach(function (c) { out.push(c); });
+    return out;
   }
 
   function updateSize() {
@@ -35,6 +44,11 @@
       manifest.packs[p].files.forEach(function (f) { total += f.bytes; if (hashes[f.url] !== f.hash) todo += f.bytes; });
     });
     $("off-size").textContent = fmt(total) + (todo < total ? " (" + fmt(todo) + " NEW)" : "");
+    var removable = Object.keys(manifest.packs).filter(function (p) {
+      return manifest.packs[p].state && selectedPacks().indexOf(p) === -1 && isSaved(p, hashes);
+    });
+    $("off-remove").hidden = !removable.length;
+    $("off-remove").textContent = "Remove " + removable.length + " unticked state map" + (removable.length === 1 ? "" : "s") + " from this device";
   }
 
   var last = localStorage.getItem("ir-offline-saved");
@@ -44,18 +58,58 @@
   fetch(root + "offline-manifest.json", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (m) {
     manifest = m;
     $("off-build").textContent = new Date(m.built).toLocaleString();
-    var fs = $("off-packs");
+    var fs = $("off-packs"), sb = $("off-states");
+    var hashes = getJSON("ir-offline-hashes", {});
+    var want = wantedStates();
+    var states = Object.keys(m.packs).filter(function (p) { return m.packs[p].state; })
+      .sort(function (a, b) { return m.packs[a].label < m.packs[b].label ? -1 : 1; });
+    if (states.length && !want.some(function (c) { return m.packs["map-" + c]; })) want.push(states[0].slice(4));
     Object.keys(m.packs).forEach(function (p) {
+      if (m.packs[p].state) return;
       var lab = document.createElement("label");
       lab.innerHTML = '<input type="checkbox" value="' + p + '" checked> <span>' + (PACK_LABEL[p] || p) +
         ' <span class="dim mono small">' + fmt(m.packs[p].bytes) + "</span></span>";
       fs.appendChild(lab);
     });
+    states.forEach(function (p) {
+      var pk = m.packs[p], saved = isSaved(p, hashes);
+      var lab = document.createElement("label");
+      lab.dataset.name = pk.label.toLowerCase();
+      lab.innerHTML = '<input type="checkbox" value="' + p + '"' + (saved || want.indexOf(pk.state) !== -1 ? " checked" : "") + "> <span>" +
+        pk.label + ' <span class="dim mono small">' + fmt(pk.bytes) + (saved ? " · SAVED" : "") + "</span></span>";
+      sb.appendChild(lab);
+    });
+    $("off-states-box").hidden = !states.length;
+    $("off-states-filter").addEventListener("input", function () {
+      var q = this.value.trim().toLowerCase();
+      sb.querySelectorAll("label").forEach(function (l) { l.hidden = q && l.dataset.name.indexOf(q) === -1; });
+    });
     fs.addEventListener("change", updateSize);
+    sb.addEventListener("change", updateSize);
     updateSize();
   }).catch(function () {
     $("off-msg").textContent = "YOU ARE OFFLINE. CONNECT TO CHECK FOR UPDATES.";
     $("off-download").disabled = true;
+  });
+
+  $("off-remove").addEventListener("click", function () {
+    if (!manifest || !("caches" in window)) return;
+    var hashes = getJSON("ir-offline-hashes", {}), urls = [];
+    Object.keys(manifest.packs).forEach(function (p) {
+      if (!manifest.packs[p].state || selectedPacks().indexOf(p) !== -1) return;
+      manifest.packs[p].files.forEach(function (f) { if (hashes[f.url]) { urls.push(new URL(f.url, base).href); delete hashes[f.url]; } });
+    });
+    caches.open("ir-maps").then(function (c) {
+      return Promise.all(urls.map(function (u) { return c.delete(u); }));
+    }).then(function () {
+      setJSON("ir-offline-hashes", hashes);
+      document.querySelectorAll("#off-states .mono").forEach(function (el) {
+        var box = el.closest("label").querySelector("input");
+        if (!box.checked) el.textContent = el.textContent.replace(" · SAVED", "");
+      });
+      $("off-msg").textContent = "REMOVED " + urls.length + " FILES.";
+      updateSize(); showStorage();
+    });
   });
 
   $("off-download").addEventListener("click", function () {
@@ -65,7 +119,7 @@
     var hashes = getJSON("ir-offline-hashes", {});
     var jobs = [];
     selectedPacks().forEach(function (p) {
-      manifest.packs[p].files.forEach(function (f) { if (hashes[f.url] !== f.hash) jobs.push({ f: f, cache: CACHE[p] || "ir-content" }); });
+      manifest.packs[p].files.forEach(function (f) { if (hashes[f.url] !== f.hash) jobs.push({ f: f, cache: cacheOf(p) }); });
     });
     var total = jobs.reduce(function (s, j) { return s + j.f.bytes; }, 0) || 1, done = 0, failed = 0, i = 0;
     btn.disabled = true; bar.hidden = false; bar.value = 0;
