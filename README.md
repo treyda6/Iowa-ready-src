@@ -55,4 +55,4 @@ Callouts: wrap text in `:::tip` / `:::warning` / `:::danger` and `:::`.
 
 ## Licenses
 
-Code: to be decided by the owner. Content credits its sources on each page. MiniSearch is MIT licensed (`site/vendor/`).
+Code: MIT (see `LICENSE`). Topic content credits its sources and their licenses on each page; CC BY-SA material stays under CC BY-SA. MiniSearch is MIT licensed (`site/vendor/`).
