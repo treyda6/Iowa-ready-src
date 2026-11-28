@@ -188,3 +188,27 @@ input.num { width: 6em !important; display: inline-block !important; }
 .danger-zone { border-color: var(--red); }
 .danger-zone .btn { border-color: var(--red); color: var(--red); }
 .btn.small { min-height: 36px; font-size: .78rem; }
+
+/* map */
+.map-shell { position: relative; margin: 8px -16px 0; }
+.map { height: calc(100vh - 230px - env(safe-area-inset-bottom)); min-height: 360px; background: var(--bg2); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.map-chips { display: flex; gap: 6px; overflow-x: auto; padding: 8px 16px; scrollbar-width: none; }
+.chip { flex: none; display: inline-flex; gap: 6px; align-items: center; min-height: 36px; padding: 4px 10px; border-radius: 18px;
+  border: 1px solid var(--line); background: var(--panel); color: var(--dim); font: 600 .78rem ui-monospace, monospace; cursor: pointer; }
+.chip[aria-pressed="true"] { color: var(--text); border-color: var(--green); }
+.dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+.k-hospital { background: #ff5a52; } .k-fire { background: #ff8c1a; } .k-police { background: #4da3ff; }
+.k-shelter { background: #4dff9a; } .k-airport { background: #c07dff; } .k-water { background: #39d0ff; }
+.map-hud { display: flex; gap: 8px; align-items: center; justify-content: space-between; padding: 8px 16px; font-size: .78rem; flex-wrap: wrap; }
+.map-hud #hud-pos { color: var(--green); flex: 1 1 150px; }
+.sheet { position: absolute; left: 8px; right: 8px; bottom: 60px; z-index: 5; background: var(--panel); border: 1px solid var(--amber);
+  border-radius: 10px; padding: 10px 14px; max-height: 50%; overflow: auto; }
+.sheet p { margin: 4px 0; }
+.sheet ol { margin: 4px 0; padding-left: 1.3em; }
+.map-msg { position: absolute; bottom: 130px; left: 16px; right: 16px; cursor: pointer; background: var(--panel); border: 1px solid var(--amber); border-radius: 8px; padding: 10px; z-index: 4; }
+.map-notes { margin-top: 10px; }
+.maplibregl-ctrl-attrib { font-size: 10px; }
+.maplibregl-ctrl-attrib.maplibregl-compact { background: var(--panel) !important; color: var(--dim); }
+.maplibregl-ctrl-attrib a { color: var(--dim) !important; }
+.maplibregl-ctrl-scale { background: var(--panel) !important; color: var(--text) !important; border-color: var(--dim) !important; }
+.map-hud .btn { min-height: 40px; }

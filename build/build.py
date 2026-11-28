@@ -221,6 +221,18 @@ def build() -> dict:
     if DIST.exists():
         shutil.rmtree(DIST)
     shutil.copytree(SITE, DIST, ignore=shutil.ignore_patterns("sw.js"))
+    map_data = ROOT / "data" / "maps"
+    map_meta = {}
+    if map_data.exists():
+        shutil.copytree(map_data, DIST / "maps", ignore=shutil.ignore_patterns("*.tmp"))
+        for code in states:
+            meta_file = map_data / f"{code}-basemap.json"
+            map_meta[code] = {
+                "basemap": (map_data / f"{code}-basemap.pmtiles").exists(),
+                "poi": (map_data / f"{code}-poi.geojson").exists(),
+                "counties": (map_data / f"{code}-counties.geojson").exists(),
+                "meta": json.loads(meta_file.read_text()) if meta_file.exists() else {},
+            }
 
     built_at = dt.datetime.now(dt.timezone.utc).replace(microsecond=0)
     env = Environment(loader=FileSystemLoader(TEMPLATES),
@@ -259,8 +271,7 @@ def build() -> dict:
     render("binder.html", "print/binder/", topics=essentials, areas_by_id=areas)
     render("offline.html", "offline/")
     render("about.html", "about/", topics=topics)
-    render("soon.html", "map/", title="Offline map", step="5",
-           what="An offline Iowa map with counties, roads, rivers, hospitals, shelters, fire and police, airports and water sources.")
+    render("map.html", "map/", map_meta=map_meta, map_state="ia")
     readiness = load_yaml(CONTENT / "readiness.yml")
     topic_keys = {(t["slug"] if t["state"] == "general" else f"{t['state']}/{t['slug']}"): t["url"] for t in topics}
     for g in readiness:
@@ -299,7 +310,7 @@ def build() -> dict:
     def pack_of(rel: str) -> str:
         if rel.startswith(("css/", "js/", "vendor/", "icons/")) or rel in SHELL_FILES:
             return "core"
-        if rel.startswith(("maps/", "data/maps/")):
+        if rel.startswith(("maps/", "maps-lib/")):
             return "maps"
         return "content"
 
