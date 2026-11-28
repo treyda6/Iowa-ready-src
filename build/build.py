@@ -282,8 +282,7 @@ def build() -> dict:
                     raise BuildError(f"content/readiness.yml: link to unknown topic '{key}'")
                 it["url"] = topic_keys[key]
     render("tools.html", "tools/", readiness=readiness)
-    render("soon.html", "status/", title="Live status", step="7",
-           what="NWS alerts for your county, USGS river gauges, outages and air quality, rolled into a 1 to 5 readiness level.")
+    render("status.html", "status/", map_state="ia")
 
     # ---- search documents (MiniSearch indexes these in the browser)
     docs = []
@@ -328,7 +327,8 @@ def build() -> dict:
 
     # ---- versioned service worker with the shell list baked in
     shell = sorted({f["url"] for f in packs["core"]["files"]} | {"./", "offline/", "search/",
-                                                                  "search-index.json", "glossary.json"})
+                                                                  "search-index.json", "glossary.json"}
+                   | {f["url"] for f in packs.get("maps", {}).get("files", []) if f["url"].endswith("-counties.json")})
     sw = (SITE / "sw.js").read_text(encoding="utf-8")
     sw = sw.replace("__VERSION__", version).replace("__SHELL__", json.dumps(shell))
     (DIST / "sw.js").write_text(sw, encoding="utf-8")
