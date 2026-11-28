@@ -44,9 +44,12 @@
     - {id: plan-flood, text: "You know whether your home is in a flood zone", link: "topic:ia/flood"}
 - group: Documents and money
   items:
-    - {id: doc-copies, text: "Copies of IDs, insurance, deeds and medical records in a waterproof bag"}
-    - {id: doc-cash, text: "Cash in small bills for when card readers are down"}
+    - {id: doc-copies, text: "Copies of IDs, insurance, deeds and medical records in a waterproof bag", link: "topic:protecting-savings"}
+    - {id: doc-flood, text: "Insurance reviewed this year, including whether you need flood coverage", link: "topic:protecting-savings"}
+    - {id: doc-cash, text: "Cash in small bills for when card readers are down", link: "topic:cash-and-barter"}
 - group: Community
   items:
-    - {id: com-neighbors, text: "You know at least two neighbors and who may need help"}
+    - {id: com-neighbors, text: "You know at least two neighbors and who may need help", link: "topic:neighborhood-plan"}
+    - {id: com-skills, text: "A skills and resources list for your household and nearby neighbors", link: "topic:skills-inventory"}
+    - {id: com-locks, text: "Deadbolts with long strike-plate screws on every outside door", link: "topic:home-security"}
     - {id: com-em, text: "You know how to reach your county emergency management and 211"}
