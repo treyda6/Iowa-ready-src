@@ -70,7 +70,8 @@
   if (lvl) {
     try {
       var snap = JSON.parse(store.get("ir-status") || "null");
-      if (snap && snap.level) {
+      var home = (function () { try { return localStorage.getItem("ir-region") || "ia"; } catch (e) { return "ia"; } })();
+      if (snap && snap.level && (snap.state || "ia") === home) {
         var names = { 1: "SEVERE", 2: "HIGH", 3: "ELEVATED", 4: "ADVISORY", 5: "NORMAL" };
         lvl.textContent = snap.level + " " + names[snap.level];
         lvl.className = "mono " + (snap.level <= 2 ? "red" : snap.level <= 4 ? "amber" : "green");

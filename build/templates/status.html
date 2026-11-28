@@ -2,6 +2,7 @@
 {% block title %}Live status · {{ app_name }}{% endblock %}
 {% block main %}
 <h1>Live status</h1>
+<p class="small dim">For <a href="{{ root }}region/"><span class="state-name">your state</span></a>. Tap to change.</p>
 <div class="panel level" id="level" data-level="0">
   <div class="level-num mono" id="level-num">–</div>
   <div class="level-side">
@@ -32,7 +33,7 @@
 <div id="air"><p class="dim small">No data yet.</p></div>
 
 <h2 class="section-title">Power outages</h2>
-<p class="small">There is no free, open feed of Iowa power outages, so this app cannot track them offline. When online, check <a href="https://poweroutage.us/area/state/iowa" rel="noopener">PowerOutage.us for Iowa</a> or your utility's outage map, and report outages to your utility by phone.</p>
+<p class="small">There is no free, open feed of power outages, so this app cannot track them offline. When online, check <a id="outage-link" href="https://poweroutage.us/" rel="noopener">PowerOutage.us for <span class="state-name">your state</span></a> or your utility's outage map, and report outages to your utility by phone.</p>
 
 <section class="small dim how-level">
   <h2 class="section-title">How the level works</h2>
