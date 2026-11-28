@@ -10,9 +10,6 @@ sources:
   - name: "U.S. Department of Energy: Solar and Resilience Basics"
     url: https://www.energy.gov/cmei/systems/solar-and-resilience-basics
     license: Public domain (US government)
-  - name: "NREL PVWatts Calculator"
-    url: https://pvwatts.nrel.gov/
-    license: Public domain (US government)
 reviewed: 2026-11-28
 ---
 
