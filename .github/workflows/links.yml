@@ -22,11 +22,13 @@ jobs:
           # those are reported but not treated as broken. fda.gov answers automated
           # requests with 404 even for live pages, and msc.fema.gov resets automated
           # connections at random, so both are skipped (checked by hand).
+          # __ROOT__ links are in-site page links filled in by the build, not files.
           args: >-
             --no-progress --max-retries 3 --timeout 30
             --accept 200..=299,403,429
             --user-agent "Mozilla/5.0 (compatible; link-check)"
             --exclude "^https://www\.fda\.gov/"
             --exclude "^https://msc\.fema\.gov/"
+            --exclude "__ROOT__"
             "content/**/*.md"
           fail: true
