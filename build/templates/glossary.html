@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Glossary · {{ app_name }}{% endblock %}
+{% block main %}
+<h1>Glossary</h1>
+<p class="lead">Terms are underlined wherever they appear. Tap one to see its meaning.</p>
+<dl class="glossary">
+{% for term, d in glossary %}
+  <dt id="{{ term|slug }}">{{ term }}</dt><dd>{{ d }}</dd>
+{% endfor %}
+</dl>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}{{ t.title }} · {{ app_name }}{% endblock %}
+{% block description %}{{ t.summary }}{% endblock %}
+{% block main %}
+<nav class="crumbs mono" aria-label="Breadcrumb">
+  <a href="{{ root }}">HOME</a> /
+  {% if state %}<a href="{{ root }}states/{{ state.code }}/">{{ state.name|upper }}</a> /{% endif %}
+  <a href="{{ root }}a/{{ area.id }}/">{{ area.name|upper }}</a>
+</nav>
+<div class="topic-actions">
+  <button type="button" class="btn" data-print>⎙ Print or save PDF</button>
+</div>
+{% include "_topic_body.html" %}
+<script type="application/json" id="page-terms">{{ t.terms|tojson }}</script>
+{% endblock %}

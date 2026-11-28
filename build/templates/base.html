@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{% block title %}{{ app_name }}{% endblock %}</title>
+<meta name="description" content="{% block description %}Offline survival and preparedness encyclopedia for Iowa.{% endblock %}">
+<meta name="theme-color" content="#070b08">
+<link rel="manifest" href="{{ root }}manifest.webmanifest">
+<link rel="icon" href="{{ root }}favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="{{ root }}icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<script>try{var t=localStorage.getItem("ir-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+<link rel="stylesheet" href="{{ root }}css/app.css">
+<link rel="stylesheet" href="{{ root }}css/print.css" media="print">
+</head>
+<body data-root="{{ root }}" data-built="{{ built_at }}">
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <a class="brand" href="{{ root }}"><span class="brand-mark" aria-hidden="true">▣</span> IOWA <span class="amber">READY</span></a>
+  <div class="topbar-right">
+    <span class="net" id="net" role="status" aria-live="polite">● ONLINE</span>
+    <button type="button" class="icon-btn" id="theme-toggle" aria-label="Switch light or dark mode">LIGHT</button>
+  </div>
+</header>
+<main id="main" class="wrap">
+{% block main %}{% endblock %}
+</main>
+<footer class="foot wrap">
+  <p class="disclaimer"><strong>Educational content only.</strong> Not a substitute for professional medical, legal or emergency guidance. Always follow official instructions during an emergency. In danger, call 911.</p>
+  <p class="foot-links"><a href="{{ root }}about/">About and sources</a> · <a href="{{ root }}glossary/">Glossary</a> · <a href="{{ root }}offline/">Offline settings</a> · <a href="{{ root }}print/binder/">Print binder</a></p>
+  <p class="mono dim">BUILD {{ built_date }}</p>
+</footer>
+<nav class="tabbar" aria-label="Main">
+  <a href="{{ root }}" {% if url == "" %}aria-current="page"{% endif %}><span aria-hidden="true">⌂</span>Home</a>
+  <a href="{{ root }}search/" {% if url == "search/" %}aria-current="page"{% endif %}><span aria-hidden="true">⌕</span>Search</a>
+  <a href="{{ root }}map/" {% if url == "map/" %}aria-current="page"{% endif %}><span aria-hidden="true">⌖</span>Map</a>
+  <a href="{{ root }}tools/" {% if url == "tools/" %}aria-current="page"{% endif %}><span aria-hidden="true">☰</span>Tools</a>
+  <a href="{{ root }}status/" {% if url == "status/" %}aria-current="page"{% endif %}><span aria-hidden="true">◉</span>Status</a>
+</nav>
+<div class="popover" id="term-pop" role="dialog" aria-modal="false" hidden>
+  <div class="popover-head"><strong id="term-pop-title"></strong><button type="button" class="icon-btn" id="term-pop-close" aria-label="Close definition">✕</button></div>
+  <p id="term-pop-body"></p>
+  <a href="{{ root }}glossary/" class="small">Open glossary</a>
+</div>
+<div class="toast" id="update-toast" hidden><span>Update ready.</span> <button type="button" id="update-reload">Reload</button></div>
+{% block scripts %}{% endblock %}
+<script src="{{ root }}js/app.js" defer></script>
+</body>
+</html>

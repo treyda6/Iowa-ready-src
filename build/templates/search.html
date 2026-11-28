@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Search · {{ app_name }}{% endblock %}
+{% block main %}
+<h1>Search</h1>
+<form class="searchbar" role="search" id="search-form">
+  <label class="sr" for="q">Search all topics</label>
+  <input id="q" name="q" type="search" placeholder="Try: boil, tornado, generator" autocomplete="off" autofocus>
+  <label class="sr" for="area-filter">Area</label>
+  <select id="area-filter" name="area">
+    <option value="">All areas</option>
+    {% for a in areas %}<option value="{{ a.id }}">{{ a.name }}</option>{% endfor %}
+    <option value="glossary">Glossary</option>
+  </select>
+</form>
+<p class="mono dim" id="search-status" role="status" aria-live="polite">LOADING INDEX…</p>
+<ul class="list" id="results"></ul>
+{% endblock %}
+{% block scripts %}
+<script src="{{ root }}vendor/minisearch.min.js" defer></script>
+<script src="{{ root }}js/search.js" defer></script>
+{% endblock %}

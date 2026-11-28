@@ -1,0 +1,12 @@
+<ul class="list">
+{% for t in topics %}
+  <li><a href="{{ root }}{{ t.url }}">
+    <strong>{{ t.title }}</strong>
+    {% if t.state != "general" %}<span class="tag">{{ t.state|upper }}</span>{% endif %}
+    {% if t.essential %}<span class="tag tag-amber">ESSENTIAL</span>{% endif %}
+    <span class="dim block">{{ t.summary }}</span>
+  </a></li>
+{% else %}
+  <li class="dim">No topics here yet. They arrive in upcoming content batches.</li>
+{% endfor %}
+</ul>

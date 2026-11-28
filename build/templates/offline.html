@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Offline settings · {{ app_name }}{% endblock %}
+{% block main %}
+<h1>Offline settings</h1>
+<p class="lead">Save everything to this device so the app works with no signal. Do this on Wi-Fi.</p>
+<section class="panel">
+  <dl class="stats mono">
+    <div><dt>LAST SAVED</dt><dd id="off-last">NEVER</dd></div>
+    <div><dt>LATEST BUILD</dt><dd id="off-build">—</dd></div>
+    <div><dt>DOWNLOAD SIZE</dt><dd id="off-size">—</dd></div>
+    <div><dt>STORAGE USED</dt><dd id="off-used">—</dd></div>
+  </dl>
+  <fieldset class="packs" id="off-packs"><legend class="mono">PACKS</legend></fieldset>
+  <button type="button" class="btn btn-primary" id="off-download">⤓ Download everything for offline</button>
+  <progress id="off-progress" max="100" value="0" hidden></progress>
+  <p class="mono" id="off-msg" role="status" aria-live="polite"></p>
+</section>
+<section class="prose">
+  <h2>Tips</h2>
+  <ul>
+    <li><strong>Install the app</strong> to your home screen. On iPhone, tap Share then "Add to Home Screen". On Android, tap the menu then "Install app". Installed apps keep their offline data more reliably.</li>
+    <li>Open the app once a month while online so it can fetch updates.</li>
+    <li>For a paper backup, print the <a href="{{ root }}print/binder/">essentials binder</a>.</li>
+  </ul>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{{ root }}js/offline.js" defer></script>{% endblock %}

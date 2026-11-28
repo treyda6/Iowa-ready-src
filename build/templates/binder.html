@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Essentials binder · {{ app_name }}{% endblock %}
+{% block main %}
+<div class="screen-only">
+  <h1>Essentials binder</h1>
+  <p class="lead">Every topic marked essential, in one document for a paper backup. Print it, or choose "Save as PDF" in the print dialog.</p>
+  <button type="button" class="btn btn-primary" data-print>⎙ Print the essentials binder ({{ topics|length }} topics)</button>
+</div>
+<section class="binder-cover print-only">
+  <h1>IOWA READY</h1>
+  <p>Essentials binder · printed from build {{ built_date }}</p>
+  <p>Educational content only. Not a substitute for professional medical, legal or emergency guidance. Always follow official instructions during an emergency. In danger, call 911.</p>
+</section>
+<nav class="binder-toc">
+  <h2>Contents</h2>
+  <ol>{% for t in topics %}<li><a href="#topic-{{ t.slug }}">{{ t.title }}</a> <span class="dim">({{ areas_by_id[t.area].name }})</span></li>{% endfor %}</ol>
+</nav>
+{% for t in topics %}
+{% set area = areas_by_id[t.area] %}
+<div class="binder-page">{% include "_topic_body.html" %}</div>
+{% endfor %}
+{% endblock %}
