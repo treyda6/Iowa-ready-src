@@ -5,6 +5,13 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+    inputs:
+      refresh_data:
+        description: "Re-download map data now instead of using this week's copy"
+        type: boolean
+        default: false
+  schedule:
+    - cron: "23 9 * * 0"   # Sundays, 3:23 AM Central (standard time): weekly data refresh
 
 permissions:
   contents: read
@@ -23,12 +30,52 @@ jobs:
           python-version: "3.12"
           cache: pip
       - run: pip install -r requirements.txt
+
+      # Heavy data (map tiles, points of interest) is fetched at most once a week
+      # and reused from the Actions cache, so normal builds stay under a minute.
+      - name: Pick this week's data cache key
+        id: week
+        run: echo "key=mapdata-v1-$(date -u +%G-W%V)" >> "$GITHUB_OUTPUT"
+      - name: Restore map data
+        id: cache
+        if: ${{ !inputs.refresh_data }}
+        uses: actions/cache/restore@v4
+        with:
+          path: data/maps
+          key: ${{ steps.week.outputs.key }}
+          restore-keys: mapdata-v1-
+      - name: Install pmtiles CLI
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          url=$(curl -s https://api.github.com/repos/protomaps/go-pmtiles/releases/latest \
+            | python3 -c "import json,sys; a=json.load(sys.stdin)['assets']; print([x['browser_download_url'] for x in a if 'Linux_x86_64' in x['name']][0])")
+          curl -sL "$url" | tar xz -C /usr/local/bin pmtiles
+          pmtiles version
+      - name: Fetch map data (Protomaps basemap, OSM points, Census counties)
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: python scripts/fetch_map_data.py ia
+      - name: Save map data
+        if: steps.cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: data/maps
+          key: ${{ steps.week.outputs.key }}
+
+      - name: Check map data
+        run: python scripts/check_map_data.py ia
       - name: Build site (fails on bad front matter)
         run: python build/build.py
       - uses: actions/upload-pages-artifact@v3
         if: github.event_name != 'pull_request'
         with:
           path: dist
+      - name: Upload preview for review
+        if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: site-preview
+          path: dist
+          retention-days: 3
 
   deploy:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
