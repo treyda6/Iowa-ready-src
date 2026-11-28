@@ -1,4 +1,4 @@
-# The 14 encyclopedia areas. `id` is used in front matter and URLs.
+# The 15 encyclopedia areas. `id` is used in front matter and URLs.
 - {id: mindset, name: Mindset and training, icon: "🧠", blurb: "Staying calm, acting on warnings, morale, kids and stress, drills and reading."}
 - {id: water, name: Water, icon: "💧", blurb: Finding, purifying and storing water.}
 - {id: food, name: Food, icon: "🌽", blurb: Storage, canning, gardening, foraging, hunting and fishing.}
@@ -11,5 +11,6 @@
 - {id: hazards, name: Hazards, icon: "⚠", blurb: Tornadoes, derechos, floods, blizzards and more, with checklists.}
 - {id: community, name: Security and community, icon: "🤝", blurb: Neighborhood plans, bartering and skills.}
 - {id: vehicles, name: Vehicles and tools, icon: "🔧", blurb: Maintenance, fuel storage and essential tools.}
+- {id: rebuild, name: Rebuilding skills, icon: "🛠", blurb: "Soap, seed saving, repairs and the know-how to keep going for the long haul."}
 - {id: ag, name: Livestock and ag, icon: "🐄", blurb: Farm resilience for Iowa operations.}
 - {id: official, name: Legal and official, icon: "🏛", blurb: Emergency management contacts, 211, shelters and evacuation.}
