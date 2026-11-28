@@ -18,7 +18,7 @@ python -m http.server -d dist   # open http://localhost:8000
 | --- | --- |
 | `content/general/<area>/<slug>.md` | Topics that apply anywhere |
 | `content/states/<xx>/` | A state data pack (`state.yml` plus topics). Iowa is `ia`. |
-| `content/areas.yml` | The 13 encyclopedia areas |
+| `content/areas.yml` | The 14 encyclopedia areas |
 | `content/glossary.yml` | Tap-to-define terms |
 | `build/build.py`, `build/templates/` | The build and page templates |
 | `site/` | App shell: CSS, JS, service worker, icons, manifest |

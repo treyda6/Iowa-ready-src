@@ -1,4 +1,5 @@
-# The 13 encyclopedia areas. `id` is used in front matter and URLs.
+# The 14 encyclopedia areas. `id` is used in front matter and URLs.
+- {id: mindset, name: Mindset and training, icon: "🧠", blurb: "Staying calm, acting on warnings, morale, kids and stress, drills and reading."}
 - {id: water, name: Water, icon: "💧", blurb: Finding, purifying and storing water.}
 - {id: food, name: Food, icon: "🌽", blurb: Storage, canning, gardening, foraging, hunting and fishing.}
 - {id: medical, name: Medical, icon: "✚", blurb: First aid, trauma, medicines and sanitation.}

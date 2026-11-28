@@ -37,6 +37,8 @@
     - {id: plan-fire, text: "Two ways to start a fire, plus tinder that works wet", link: "topic:fire-building"}
     - {id: plan-tarp, text: "A tarp, 50 feet of cord, and someone who can tie a bowline and a taut-line hitch", link: "topic:knots"}
     - {id: plan-whistle, text: "A whistle and a signal mirror in each go-bag", link: "topic:signaling"}
+    - {id: plan-drill, text: "A practice drill done in the last month", link: "topic:practice-drills"}
+    - {id: plan-triggers, text: "Written triggers: what each kind of warning means you do, right away", link: "topic:warning-response"}
     - {id: plan-maps, text: "Paper road maps and a compass, and someone who can use them", link: "topic:map-reading"}
     - {id: plan-car, text: "Winter kit in each vehicle, and the gas tank kept half full", link: "topic:ia/winter-storm"}
     - {id: plan-flood, text: "You know whether your home is in a flood zone", link: "topic:ia/flood"}
