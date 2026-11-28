@@ -20,6 +20,7 @@ import json
 import subprocess
 import sys
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 import zipfile
@@ -36,8 +37,8 @@ STATES = {
     "ia": ("19", "US-IA", (-96.75, 40.30, -90.05, 43.60)),
 }
 
-# Point layers. Each kind is one Overpass request; `core` kinds must download or
-# the build fails, the rest are skipped with a warning if Overpass has trouble.
+# Point layers, all fetched in one Overpass request. `core` kinds must come back
+# with data or the file is not written (the build then keeps last week's copy).
 # Keep the kind ids in step with KINDS in site/js/map.js.
 NAMED_PARK = "State Park|County Park|Recreation Area|Wildlife|Preserve|Wetland|Prairie|Marsh"
 POI_LAYERS = {
@@ -88,7 +89,10 @@ LINE_LAYERS = {
     "powerline": ['way["power"="line"]'],
     "rail": ['way["railway"="rail"]["service"!~"."]["usage"!~"^(industrial|military|test)$"]'],
 }
-OVERPASS = "https://overpass-api.de/api/interpreter"
+# Public Overpass servers, tried in turn. The main one often answers 502/504 when busy.
+OVERPASS = ["https://overpass-api.de/api/interpreter",
+            "https://overpass.private.coffee/api/interpreter",
+            "https://maps.mail.ru/osm/tools/overpass/api/interpreter"]
 
 
 def get(url: str, data: bytes | None = None, timeout: int = 300) -> bytes:
@@ -158,27 +162,56 @@ def fetch_counties(code: str) -> None:
 
 
 # ------------------------------------------------------------------ POIs
-def overpass(iso: str, statements: list[str], out: str) -> list[dict]:
-    body = "".join(f"{q}(area.s);" for q in statements)
-    query = f'[out:json][timeout:240];area["ISO3166-2"="{iso}"]->.s;({body});{out};'
-    blob = get(OVERPASS, data=urllib.parse.urlencode({"data": query}).encode())
-    return json.loads(blob)["elements"]
+def overpass(iso: str, layers: dict, out: str) -> dict[str, list[dict]]:
+    """Fetch several layers in ONE Overpass request (one request is far kinder to the
+    shared servers than one per layer). Before each layer's results the query emits a
+    marker element (`make marker kind=...`), so the output can be split back by kind."""
+    body = "".join(f'make marker kind="{kind}";out;({"".join(q + "(area.s);" for q in qs)});{out};'
+                   for kind, qs in layers.items())
+    query = f'[out:json][timeout:600][maxsize:1073741824];area["ISO3166-2"="{iso}"]->.s;{body}'
+    data = urllib.parse.urlencode({"data": query}).encode()
+    last = None
+    for rnd_ in range(2):
+        for server in OVERPASS:
+            try:
+                req = urllib.request.Request(server, data=data, headers=UA)
+                with urllib.request.urlopen(req, timeout=900) as r:
+                    elements = json.loads(r.read())["elements"]
+                break
+            except urllib.error.HTTPError as e:
+                if e.code == 400:  # a bad query will not get better on another server
+                    raise RuntimeError(f"Overpass rejected the query: {e.read()[:800]!r}") from e
+                last = e
+                print(f"  overpass {server}: {e}")
+            except Exception as e:
+                last = e
+                print(f"  overpass {server}: {e}")
+                time.sleep(30 * (rnd_ + 1))
+        else:
+            continue
+        break
+    else:
+        raise RuntimeError(f"all Overpass servers failed: {last}")
+    by_kind: dict[str, list[dict]] = {k: [] for k in layers}
+    kind = None
+    for el in elements:
+        if el.get("type") == "marker":
+            kind = el.get("tags", {}).get("kind")
+        elif kind in by_kind:
+            by_kind[kind].append(el)
+    if not any(by_kind.values()):
+        raise RuntimeError("Overpass returned no data")
+    return by_kind
 
 
 def fetch_pois(code: str) -> None:
     iso = STATES[code][1]
-    features, seen, counts, skipped = [], set(), {}, []
+    results = overpass(iso, {k: layer["q"] for k, layer in POI_LAYERS.items()}, "out center tags")
+    features, seen, counts = [], set(), {}
     for kind, layer in POI_LAYERS.items():
-        try:
-            elements = overpass(iso, layer["q"], "out center tags")
-        except Exception as e:
-            if layer.get("core"):
-                raise
-            print(f"  WARNING: skipped {kind}: {e}")
-            skipped.append(kind)
-            continue
-        time.sleep(2)  # be polite to the shared Overpass server
-        for el in elements:
+        if layer.get("core") and not results[kind]:
+            raise RuntimeError(f"no {kind} points came back; refusing to write a partial file")
+        for el in results[kind]:
             tags = el.get("tags", {})
             if el["type"] == "node":
                 lon, lat = el["lon"], el["lat"]
@@ -197,7 +230,7 @@ def fetch_pois(code: str) -> None:
             counts[kind] = counts.get(kind, 0) + 1
     features.sort(key=lambda f: (f["properties"]["kind"], f["properties"]["name"]))
     write_json(OUT / f"{code}-poi.geojson", {"type": "FeatureCollection", "fetched": dt.date.today().isoformat(),
-                                             "skipped": skipped, "features": features})
+                                             "features": features})
     print(f"POIs: {counts}")
 
 
@@ -268,14 +301,13 @@ def simplify(points: list, tol: float) -> list:
 
 def fetch_lines(code: str) -> None:
     iso = STATES[code][1]
+    try:
+        results = overpass(iso, LINE_LAYERS, "out geom")
+    except Exception as e:  # lines are a nice-to-have; keep any older file
+        print(f"  WARNING: skipped line layers: {e}")
+        return
     features = []
-    for kind, qs in LINE_LAYERS.items():
-        try:
-            elements = overpass(iso, qs, "out geom")
-        except Exception as e:
-            print(f"  WARNING: skipped {kind} lines: {e}")
-            continue
-        time.sleep(2)
+    for kind, elements in results.items():
         lines = []
         for el in elements:
             pts = [[round(g["lon"], 4), round(g["lat"], 4)] for g in el.get("geometry", []) if g]
@@ -286,9 +318,8 @@ def fetch_lines(code: str) -> None:
         features.append({"type": "Feature", "properties": {"kind": kind},
                          "geometry": {"type": "MultiLineString", "coordinates": lines}})
         print(f"lines: {kind}: {len(lines)} segments")
-    if features:
-        write_json(OUT / f"{code}-lines.geojson", {"type": "FeatureCollection",
-                                                   "fetched": dt.date.today().isoformat(), "features": features})
+    write_json(OUT / f"{code}-lines.geojson", {"type": "FeatureCollection",
+                                               "fetched": dt.date.today().isoformat(), "features": features})
 
 
 # ------------------------------------------------------------------ basemap
