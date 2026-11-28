@@ -77,7 +77,7 @@ jobs:
       # from its main branch. Each publish replaces that branch with a single commit,
       # so the public repo never holds source or history.
       - name: Publish built site to the public repo
-        if: github.repository == 'treyda6/iowa-ready-src' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         uses: peaceiris/actions-gh-pages@v4
         with:
           personal_token: ${{ secrets.SITE_DEPLOY_TOKEN }}
@@ -88,12 +88,6 @@ jobs:
           user_name: github-actions[bot]
           user_email: 41898282+github-actions[bot]@users.noreply.github.com
           full_commit_message: Publish site
-
-      # Old path, used only while the source was in the public repo.
-      - uses: actions/upload-pages-artifact@v3
-        if: github.repository != 'treyda6/iowa-ready-src' && github.event_name != 'pull_request'
-        with:
-          path: dist
       - name: Upload preview for review
         if: github.event_name == 'pull_request'
         uses: actions/upload-artifact@v4
@@ -102,16 +96,3 @@ jobs:
           path: dist
           retention-days: 3
 
-  deploy:
-    if: github.repository != 'treyda6/iowa-ready-src' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-    needs: build
-    runs-on: ubuntu-latest
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - id: deployment
-        uses: actions/deploy-pages@v4

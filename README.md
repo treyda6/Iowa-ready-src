@@ -4,6 +4,12 @@ An offline-first, installable survival and preparedness encyclopedia for Iowa. I
 
 > Educational content only. Not a substitute for professional medical, legal or emergency guidance. Always follow official instructions during an emergency.
 
+## Publishing
+
+This repo is private. Every push to `main` (plus the weekly Sunday refresh) builds the site and pushes only the built files to the public repo [treyda6/Iowa-ready](https://github.com/treyda6/Iowa-ready), which serves https://treyda6.github.io/Iowa-ready/ from its `main` branch. That branch is replaced with one commit on each publish, so no source or history is public.
+
+The push uses a fine-grained token stored as the Actions secret `SITE_DEPLOY_TOKEN` (access to `Iowa-ready` only, Contents read and write). When it expires, publishing fails: create a new token the same way and update the secret.
+
 ## Build locally
 
 ```sh
