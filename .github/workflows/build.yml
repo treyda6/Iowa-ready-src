@@ -72,8 +72,26 @@ jobs:
         run: python scripts/check_map_data.py ia
       - name: Build site (fails on bad front matter)
         run: python build/build.py
+      # The source lives in the private repo treyda6/iowa-ready-src. Only the built
+      # site is pushed to the public repo treyda6/Iowa-ready, which serves GitHub Pages
+      # from its main branch. Each publish replaces that branch with a single commit,
+      # so the public repo never holds source or history.
+      - name: Publish built site to the public repo
+        if: github.repository == 'treyda6/iowa-ready-src' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          personal_token: ${{ secrets.SITE_DEPLOY_TOKEN }}
+          external_repository: treyda6/Iowa-ready
+          publish_branch: main
+          publish_dir: ./dist
+          force_orphan: true
+          user_name: github-actions[bot]
+          user_email: 41898282+github-actions[bot]@users.noreply.github.com
+          full_commit_message: Publish site
+
+      # Old path, used only while the source was in the public repo.
       - uses: actions/upload-pages-artifact@v3
-        if: github.event_name != 'pull_request'
+        if: github.repository != 'treyda6/iowa-ready-src' && github.event_name != 'pull_request'
         with:
           path: dist
       - name: Upload preview for review
@@ -85,7 +103,7 @@ jobs:
           retention-days: 3
 
   deploy:
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    if: github.repository != 'treyda6/iowa-ready-src' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     needs: build
     runs-on: ubuntu-latest
     permissions:
