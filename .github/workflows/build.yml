@@ -61,6 +61,8 @@ jobs:
           path: data/maps
           key: ${{ steps.week.outputs.key }}
 
+      - name: Check map data
+        run: python scripts/check_map_data.py ia
       - name: Build site (fails on bad front matter)
         run: python build/build.py
       - uses: actions/upload-pages-artifact@v3
