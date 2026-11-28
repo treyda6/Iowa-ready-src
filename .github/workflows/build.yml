@@ -35,7 +35,7 @@ jobs:
       # and reused from the Actions cache, so normal builds stay under a minute.
       - name: Pick this week's data cache key
         id: week
-        run: echo "key=mapdata-v1-$(date -u +%G-W%V)" >> "$GITHUB_OUTPUT"
+        run: echo "key=mapdata-v2-$(date -u +%G-W%V)" >> "$GITHUB_OUTPUT"
       - name: Restore map data
         id: cache
         if: ${{ !inputs.refresh_data }}
@@ -43,7 +43,7 @@ jobs:
         with:
           path: data/maps
           key: ${{ steps.week.outputs.key }}
-          restore-keys: mapdata-v1-
+          restore-keys: mapdata-v2-
       - name: Install pmtiles CLI
         if: steps.cache.outputs.cache-hit != 'true'
         run: |
@@ -51,7 +51,7 @@ jobs:
             | python3 -c "import json,sys; a=json.load(sys.stdin)['assets']; print([x['browser_download_url'] for x in a if 'Linux_x86_64' in x['name']][0])")
           curl -sL "$url" | tar xz -C /usr/local/bin pmtiles
           pmtiles version
-      - name: Fetch map data (Protomaps basemap, OSM points, Census counties)
+      - name: Fetch map data (Protomaps basemap, OSM points and lines, Census counties)
         if: steps.cache.outputs.cache-hit != 'true'
         run: python scripts/fetch_map_data.py ia
       - name: Save map data
