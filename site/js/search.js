@@ -34,6 +34,8 @@
     q ? url.searchParams.set("q", q) : url.searchParams.delete("q");
     area ? url.searchParams.set("area", area) : url.searchParams.delete("area");
     history.replaceState(null, "", url);
+    var ml = document.getElementById("manuals-link");
+    if (ml) ml.href = root + "manuals/" + (q ? "?q=" + encodeURIComponent(q) : "");
     if (!q) { list.innerHTML = ""; status.textContent = "TYPE TO SEARCH " + ms.documentCount + " ENTRIES"; return; }
     var hits = ms.search(q, { filter: area ? function (r) { return r.area === area; } : undefined });
     status.textContent = hits.length + " RESULT" + (hits.length === 1 ? "" : "S");

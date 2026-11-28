@@ -460,3 +460,13 @@ label.choice.is-picked-wrong { background: var(--danger-soft); box-shadow: inset
 .rubric input { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--accent); flex: none; }
 .rubric p { margin: 0; display: inline; }
 .chapter-nav { display: flex; justify-content: space-between; gap: var(--s2); flex-wrap: wrap; margin: var(--s5) 0; }
+
+/* ---------- manuals */
+.man-row { display: flex; align-items: center; gap: var(--s3); padding: var(--s3) 0; }
+.man-row-main { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.man-row-main a[data-open] { padding: 0; }
+.man-row .btn { flex: none; }
+.man-viewer { margin: var(--s4) 0; }
+.man-viewer .page-head h2 { margin: 0; overflow-wrap: anywhere; }
+.man-frame { width: 100%; height: 75vh; border: 1px solid var(--border); border-radius: var(--r-sm); background: #fff; }
+.man-text { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 75vh; overflow: auto; font: var(--t-sm)/1.5 var(--mono); background: var(--bg); padding: var(--s3); border-radius: var(--r-sm); }

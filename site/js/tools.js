@@ -347,7 +347,8 @@
   });
   $("bk-erase").addEventListener("click", function () {
     if (!confirm("Erase ALL personal data on this device? This cannot be undone.")) return;
-    if (!confirm("Are you sure? Go-bag, pantry, family plan and checklist will all be deleted.")) return;
+    if (!confirm("Are you sure? Go-bag, pantry, family plan, checklist and saved manuals will all be deleted.")) return;
+    try { indexedDB.deleteDatabase("iowa-ready-manuals"); } catch (e) {}
     S.clear().then(function () {
       Object.keys(localStorage).forEach(function (k) { if (k.indexOf("ir-check:") === 0) localStorage.removeItem(k); });
       location.hash = "#ready"; location.reload();
