@@ -8,7 +8,7 @@ tags: [foraging, wild plants, mushrooms, morels, poison hemlock, wild parsnip]
 level: advanced
 sources:
   - name: "ISU Extension: Weed Watch, Wild Parsnip and Poison Hemlock"
-    url: https://crops.extension.iastate.edu/weed-watch-wild-parsnip-and-poison-hemlock
+    url: https://crops.extension.iastate.edu/encyclopedia/weed-watch-wild-parsnip-and-poison-hemlock
     license: Educational use, see site
   - name: "Poison Help (HRSA)"
     url: https://poisonhelp.hrsa.gov/
