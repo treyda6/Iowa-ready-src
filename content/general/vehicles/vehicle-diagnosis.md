@@ -20,7 +20,7 @@ reviewed: 2026-11-28
 
 Every car built since 1996 has an OBD-II port that a cheap code reader can plug into, and a $20 reader in the glove box is worth having. But a reader can't tell you a belt is shredded or a hose is spraying, and it doesn't help if its battery is dead or the parts store is closed. Most problems can be found with your senses and a little logic.
 
-If you find the problem, [roadside repairs](topic:roadside-repairs) covers the common fixes.
+If you find the problem, [roadside repairs](topic:roadside-repairs) covers the common fixes. Keep your own car's fluids, fuse notes, part numbers and recalls in [My vehicles](__ROOT__vehicles/) so they're on your phone at the roadside.
 
 ## Start with the basics: what changed?
 
