@@ -1,14 +1,15 @@
-# The 13 encyclopedia areas. `id` is used in front matter and URLs.
-- {id: water, name: Water, icon: "💧", blurb: Finding, purifying and storing water.}
-- {id: food, name: Food, icon: "🌽", blurb: Storage, canning, gardening, foraging, hunting and fishing.}
-- {id: medical, name: Medical, icon: "✚", blurb: First aid, trauma, medicines and sanitation.}
-- {id: shelter, name: Shelter and heat, icon: "🏠", blurb: Winterizing, alternative heat, CO safety and heat waves.}
-- {id: power, name: Power, icon: "⚡", blurb: Generators, solar, batteries and safe backfeed rules.}
-- {id: comms, name: Comms, icon: "📡", blurb: Ham, GMRS, FRS, NOAA weather radio and signal plans.}
+# The 14 encyclopedia areas. `id` is used in front matter and URLs.
+- {id: mindset, name: Mindset and training, icon: "🧠", blurb: "Staying calm, acting on warnings, morale, kids and stress, drills and reading."}
+- {id: water, name: Water, icon: "💧", blurb: "Finding, purifying and storing water."}
+- {id: food, name: Food, icon: "🌽", blurb: "Storage, canning, gardening, foraging, hunting and fishing."}
+- {id: medical, name: Medical, icon: "✚", blurb: "First aid, trauma, medicines and sanitation."}
+- {id: shelter, name: Shelter and heat, icon: "🏠", blurb: "Winterizing, alternative heat, CO safety and heat waves."}
+- {id: power, name: Power, icon: "⚡", blurb: "Generators, solar, batteries and safe backfeed rules."}
+- {id: comms, name: Comms, icon: "📡", blurb: "Ham, GMRS, FRS, NOAA weather radio and signal plans."}
 - {id: fieldcraft, name: Camp and field skills, icon: "⛺", blurb: "Knots, lashings, fire, tools, shelters, camp cooking, signals and nature lore."}
-- {id: navigation, name: Navigation, icon: "🧭", blurb: Maps, compass use and finding your way without GPS.}
-- {id: hazards, name: Hazards, icon: "⚠", blurb: Tornadoes, derechos, floods, blizzards and more, with checklists.}
-- {id: community, name: Security and community, icon: "🤝", blurb: Neighborhood plans, bartering and skills.}
-- {id: vehicles, name: Vehicles and tools, icon: "🔧", blurb: Maintenance, fuel storage and essential tools.}
-- {id: ag, name: Livestock and ag, icon: "🐄", blurb: Farm resilience for Iowa operations.}
-- {id: official, name: Legal and official, icon: "🏛", blurb: Emergency management contacts, 211, shelters and evacuation.}
+- {id: navigation, name: Navigation, icon: "🧭", blurb: "Maps, compass use and finding your way without GPS."}
+- {id: hazards, name: Hazards, icon: "⚠", blurb: "Tornadoes, derechos, floods, blizzards and more, with checklists."}
+- {id: community, name: Security and community, icon: "🤝", blurb: "Neighborhood plans, bartering and skills."}
+- {id: vehicles, name: Vehicles and tools, icon: "🔧", blurb: "Maintenance, fuel storage and essential tools."}
+- {id: ag, name: Livestock and ag, icon: "🐄", blurb: "Farm resilience for Iowa operations."}
+- {id: official, name: Legal and official, icon: "🏛", blurb: "Emergency management contacts, 211, shelters and evacuation."}
