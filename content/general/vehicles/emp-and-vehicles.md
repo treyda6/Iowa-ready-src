@@ -20,6 +20,8 @@ reviewed: 2026-11-28
 
 "An EMP kills every car on the road" is a staple of novels and online forums. The public evidence is more mixed and, for vehicles, more reassuring. The things around the car (fuel, roads, signals, phones, the grid) are a much bigger problem than the car itself.
 
+For the wider picture of what fails and for how long, see the scenarios [EMP attack](topic:ia/scenario-emp) and [severe solar storm](topic:ia/scenario-solar-storm).
+
 ## Two different threats
 
 **A high-altitude EMP** comes from a nuclear weapon detonated far above the atmosphere. It arrives in three parts:
