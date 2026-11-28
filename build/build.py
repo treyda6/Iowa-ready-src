@@ -311,6 +311,7 @@ def build() -> dict:
     library = load_library(CONTENT / "library.yml")
     render("manuals.html", "manuals/", shelf=library["shelf"])
     render("library.html", "library/", library=library)
+    render("vehicles.html", "vehicles/")
     render("status.html", "status/", map_state="ia")
 
     # ---- training course (content/course/, logic in build/course.py)

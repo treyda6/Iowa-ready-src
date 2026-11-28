@@ -484,3 +484,15 @@ label.choice.is-picked-wrong { background: var(--danger-soft); box-shadow: inset
 .core-group summary { cursor: pointer; padding: var(--s2) 0; }
 .core-group[open] summary { margin-bottom: var(--s2); }
 .lib-size { white-space: nowrap; }
+
+/* ---------- my vehicles */
+.veh > summary { cursor: pointer; list-style: none; }
+.veh > summary::-webkit-details-marker { display: none; }
+.veh > summary strong { font-size: var(--t-md); }
+.veh[open] > summary { margin-bottom: var(--s3); }
+.veh-specs { margin-top: var(--s3); }
+.veh-actions { display: flex; flex-wrap: wrap; gap: var(--s2); }
+.veh-recalls { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--border); }
+.veh-recalls li { border-bottom: 1px solid var(--border); padding: var(--s2) 0; }
+.veh-recalls summary { cursor: pointer; }
+.veh-notes .panel { background: var(--bg); }
