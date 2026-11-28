@@ -286,6 +286,7 @@ def build() -> dict:
                     raise BuildError(f"content/readiness.yml: link to unknown topic '{key}'")
                 it["url"] = topic_keys[key]
     render("tools.html", "tools/", readiness=readiness)
+    render("manuals.html", "manuals/")
     render("status.html", "status/", map_state="ia")
 
     # ---- training course (content/course/, logic in build/course.py)

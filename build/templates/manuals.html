@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Manuals · {{ app_name }}{% endblock %}
+{% block description %}Find owner's manuals for your gear and keep them on this device for offline use.{% endblock %}
+{% block main %}
+<h1>Manuals</h1>
+<p class="lead">Type any piece of gear, such as a generator, radio or water filter. The app searches free public libraries for its manual and saves the one you pick to <strong>this device only</strong>, so it opens with no signal.</p>
+
+<form class="searchbar" role="search" id="man-form" autocomplete="off">
+  <label class="sr" for="man-q">Make and model</label>
+  <span class="search-field"><svg class="ico" aria-hidden="true"><use href="{{ root }}icons/sprite.svg#i-search"/></svg><input id="man-q" name="q" type="search" placeholder="e.g. Honda EU2200i, Baofeng UV-5R" required></span>
+  <button type="submit">Find manual</button>
+</form>
+<p class="label" id="man-status" role="status" aria-live="polite"></p>
+<ul class="list" id="man-results"></ul>
+<p class="small" id="man-web" hidden></p>
+
+<h2 class="section-title">Saved on this device</h2>
+<div class="searchbar">
+  <label class="sr" for="man-filter">Search saved manuals</label>
+  <span class="search-field"><svg class="ico" aria-hidden="true"><use href="{{ root }}icons/sprite.svg#i-search"/></svg><input id="man-filter" type="search" placeholder="Search saved manuals"></span>
+</div>
+<p class="label" id="man-saved-status">LOADING…</p>
+<ul class="list" id="man-saved"></ul>
+
+<section class="panel man-viewer" id="man-viewer" hidden aria-labelledby="man-view-title">
+  <div class="page-head"><h2 id="man-view-title"></h2><button type="button" class="icon-btn" id="man-view-close" aria-label="Close manual"><svg class="ico" aria-hidden="true"><use href="{{ root }}icons/sprite.svg#i-close"/></svg></button></div>
+  <p class="small" id="man-view-actions"></p>
+  <div id="man-view-body"></div>
+</section>
+
+<h2 class="section-title">Already have the file?</h2>
+<div class="panel">
+  <p class="small">Import a PDF or text manual you downloaded yourself, for example from the maker's website. It is copied into the app and stays on this device.</p>
+  <label class="sr" for="man-file">Manual file</label>
+  <input type="file" id="man-file" accept="application/pdf,.pdf,text/plain,.txt" multiple>
+  <p class="mono small" id="man-import-msg" role="status" aria-live="polite"></p>
+</div>
+
+<section class="prose">
+  <h2>What it can and cannot find</h2>
+  <ul>
+    <li>Searches the <a href="https://archive.org/details/manuals" rel="noopener">Internet Archive</a> manuals collection and <a href="https://commons.wikimedia.org/" rel="noopener">Wikimedia Commons</a>. Both are free and allow the app to download directly.</li>
+    <li>Most current manuals live on manufacturer sites, which block apps from downloading them. If yours is not found, use the web search link, download the PDF, then import it above.</li>
+    <li>Your searches go straight from your phone to those libraries. Nothing is sent to Iowa Ready, and saved manuals are not part of the encrypted backup, so import them again on a new phone.</li>
+    <li>Your phone's free space limits how many large PDFs you can keep. Installing the app to your home screen helps the phone keep them.</li>
+  </ul>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{{ root }}js/manuals.js" defer></script>{% endblock %}
