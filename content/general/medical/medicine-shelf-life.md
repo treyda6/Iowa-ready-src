@@ -9,10 +9,10 @@ essential: true
 level: basic
 sources:
   - name: "FDA: Don't Be Tempted to Use Expired Medicines"
-    url: https://www.fda.gov/drugs/special-features/dont-be-tempted-use-expired-medicines
+    url: https://www.fda.gov/drugs/safe-disposal-medicines/dont-be-tempted-use-expired-medicines
     license: Public domain (US government)
-  - name: "FDA: Safe Drug Use After a Natural Disaster"
-    url: https://www.fda.gov/drugs/emergency-preparedness-drugs/safe-drug-use-after-natural-disaster
+  - name: "FDA: Natural Disaster Preparedness and Response (drugs)"
+    url: https://www.fda.gov/drugs/emergency-preparedness-drugs/natural-disaster-preparedness-and-response-drugs
     license: Public domain (US government)
   - name: "Ready.gov: Build a Kit"
     url: https://www.ready.gov/kit

@@ -12,7 +12,7 @@ sources:
     url: https://www.ready.gov/plan
     license: Public domain (US government)
   - name: "FEMA: Family Emergency Communication Plan"
-    url: https://www.ready.gov/sites/default/files/2025-04/family-emergency-communication-plan.pdf
+    url: https://www.ready.gov/sites/default/files/2021-02/family-emergency-communication-plan.pdf
     license: Public domain (US government)
 reviewed: 2026-11-27
 ---

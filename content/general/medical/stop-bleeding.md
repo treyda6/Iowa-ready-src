@@ -8,9 +8,9 @@ tags: [bleeding, trauma, tourniquet, stop the bleed, wound packing, first aid]
 essential: true
 level: basic
 sources:
-  - name: "Ready.gov: Stop the Bleed"
-    url: https://www.ready.gov/stop-the-bleed
-    license: Public domain (US government)
+  - name: "Stop the Bleed (Uniformed Services University)"
+    url: https://stopthebleed.usuhs.edu/
+    license: US government (Department of Defense), summarized
   - name: "DHS: Stop the Bleed"
     url: https://www.dhs.gov/stopthebleed
     license: Public domain (US government)
