@@ -39,6 +39,7 @@
     status.textContent = hits.length + " RESULT" + (hits.length === 1 ? "" : "S");
     list.innerHTML = hits.slice(0, 50).map(function (h) {
       var badge = h.type === "term" ? '<span class="tag tag-amber">TERM</span>' :
+        h.type === "course" ? '<span class="tag tag-amber">COURSE</span>' :
         (h.state !== "general" ? '<span class="tag">' + esc(h.state.toUpperCase()) + "</span>" : "");
       return '<li><a href="' + root + esc(h.url) + '"><strong>' + highlight(h.title, h.terms) + "</strong> " + badge +
         '<span class="dim block mono small">' + esc(h.areaName.toUpperCase()) + "</span>" +

@@ -417,3 +417,46 @@ details.alert { border: 1px solid var(--border); border-left: 3px solid var(--wa
 details.alert.lvl-1, details.alert.lvl-2 { border-left-color: var(--danger); }
 details.alert summary { cursor: pointer; }
 details.alert p { white-space: normal; }
+
+/* ---------- course ---------- */
+.course-list li { border-bottom: 1px solid var(--border); }
+.course-list a, .ch-planned { display: flex; gap: var(--s3); align-items: flex-start; padding: var(--s3) 0; color: var(--fg); text-decoration: none; }
+.course-list a:hover strong { color: var(--accent); }
+.ch-state { font: 600 var(--t-sm)/1.6 var(--mono); width: 20px; text-align: center; color: var(--muted); flex: none; }
+.ch-main { flex: 1; min-width: 0; }
+.ch-main .dim.block { font-size: var(--t-sm); margin-top: 2px; line-height: 1.5; }
+.ch-meta { display: block; margin-top: var(--s1); font-size: var(--t-xs); letter-spacing: .06em; }
+.course-level .section-title .dim { color: var(--muted); opacity: .7; }
+.objectives h2, .objectives h3 { margin: 0 0 var(--s2); font: 500 var(--t-xs) var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.objectives h3 { margin-top: var(--s4); }
+.objectives ul { margin: var(--s1) 0; padding-left: 1.2em; }
+.quiz h2, .scenarios h2, .drills h2 { padding-top: var(--s4); border-top: 1px solid var(--border); }
+fieldset.q { border: 1px solid var(--border); border-radius: var(--r); margin: var(--s3) 0; padding: var(--s3) var(--s4); background: var(--surface); }
+fieldset.q legend { float: left; width: 100%; padding: 0; margin-bottom: var(--s2); font-weight: 600; line-height: 1.45; }
+fieldset.q legend + * { clear: both; }
+fieldset.q.right { border-color: var(--accent); }
+fieldset.q.wrong { border-color: var(--danger); }
+label.choice { display: flex; gap: var(--s3); align-items: flex-start; padding: var(--s2); margin: 0 calc(-1 * var(--s2)); border-radius: var(--r-sm); cursor: pointer; }
+label.choice:hover { background: var(--surface-2); }
+label.choice input { width: 18px; height: 18px; margin-top: 3px; accent-color: var(--accent); flex: none; }
+label.choice.is-answer { background: var(--accent-soft); box-shadow: inset 2px 0 0 var(--accent); }
+label.choice.is-picked-wrong { background: var(--danger-soft); box-shadow: inset 2px 0 0 var(--danger); }
+.why { border-left: 2px solid var(--warn); padding: var(--s1) var(--s3); margin: var(--s2) 0 var(--s1); font-size: var(--t-sm); color: var(--muted); }
+.why p { margin: var(--s1) 0; }
+.quiz-actions, .scen-buttons { display: flex; gap: var(--s2); flex-wrap: wrap; margin: var(--s3) 0; }
+.quiz-result { font-weight: 600; letter-spacing: .04em; font-size: var(--t-sm); }
+.scenario h3 { margin-top: 0; display: flex; gap: var(--s2); align-items: baseline; }
+.scen-num { font: 600 var(--t-xs) var(--mono); letter-spacing: .06em; color: var(--warn); }
+.scen-ask { background: var(--warn-soft); border-left: 3px solid var(--warn); border-radius: var(--r-sm); padding: var(--s2) var(--s3); margin: var(--s3) 0; }
+.scen-ask .label { display: block; color: var(--warn); }
+.scen-ask p { margin: var(--s1) 0; }
+.scen-label { display: block; font-size: var(--t-sm); color: var(--muted); margin-top: var(--s3); }
+.scen-answer { width: 100%; min-height: 140px; padding: var(--s3); font: inherit; color: var(--fg); background: var(--bg); border: 1px solid var(--border); border-radius: var(--r); margin-top: var(--s1); }
+.scen-answer:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 3px var(--accent-soft); }
+.model { border-top: 1px solid var(--border); margin-top: var(--s3); padding-top: var(--s2); }
+.model h4 { font: 600 var(--t-xs) var(--mono); letter-spacing: .08em; text-transform: uppercase; margin: var(--s4) 0 var(--s2); }
+.rubric { list-style: none; padding: 0; margin: 0; }
+.rubric label { display: flex; gap: var(--s3); align-items: flex-start; padding: var(--s2) 0; cursor: pointer; }
+.rubric input { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--accent); flex: none; }
+.rubric p { margin: 0; display: inline; }
+.chapter-nav { display: flex; justify-content: space-between; gap: var(--s2); flex-wrap: wrap; margin: var(--s5) 0; }

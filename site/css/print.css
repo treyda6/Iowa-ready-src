@@ -34,3 +34,14 @@ body.printing-plan main > *:not(#plan-print-area), body.printing-plan .foot { di
 #plan-print-area table { border-collapse: collapse; width: 100%; margin-bottom: 8pt; }
 #plan-print-area th, #plan-print-area td { border: 1px solid #000; padding: 4pt 6pt; text-align: left; vertical-align: top; }
 #plan-print-area th { width: 30%; }
+/* Course chapters: show model answers, hide interactive bits, leave writing space */
+.course-answer[hidden] { display: block !important; }
+.why { display: none !important; }
+.scen-answer, .scen-buttons, .quiz-actions, .chapter-nav, [data-scen-score] { display: none !important; }
+.answer-lines { height: 9em; border-bottom: 1px solid #000; background: repeating-linear-gradient(transparent 0 1.7em, #999 1.7em calc(1.7em + 1px)) !important; margin-bottom: 8pt; }
+.scenario { border: 1px solid #000 !important; }
+fieldset.q { border: 1px solid #000 !important; page-break-inside: avoid; }
+.scen-ask, .rubric li { page-break-inside: avoid; }
+.model { border-top: 1px dashed #000 !important; }
+.answer-key { page-break-before: always; }
+label.choice input, .rubric input { -webkit-appearance: none; appearance: none; width: 10pt; height: 10pt; border: 1pt solid #000; }

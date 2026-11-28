@@ -9,6 +9,7 @@
   <select id="area-filter" name="area">
     <option value="">All areas</option>
     {% for a in areas %}<option value="{{ a.id }}">{{ a.name }}</option>{% endfor %}
+    <option value="course">Training course</option>
     <option value="glossary">Glossary</option>
   </select>
 </form>

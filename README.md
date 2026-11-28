@@ -18,7 +18,7 @@ python -m http.server -d dist   # open http://localhost:8000
 | --- | --- |
 | `content/general/<area>/<slug>.md` | Topics that apply anywhere |
 | `content/states/<xx>/` | A state data pack (`state.yml` plus topics). Iowa is `ia`. |
-| `content/areas.yml` | The 13 encyclopedia areas |
+| `content/areas.yml` | The 15 encyclopedia areas |
 | `content/glossary.yml` | Tap-to-define terms |
 | `build/build.py`, `build/templates/` | The build and page templates |
 | `site/` | App shell: CSS, JS, service worker, icons, manifest |
@@ -48,6 +48,39 @@ reviewed: 2026-11-27
 Link to another topic with `[text](topic:slug)` for a general topic or `[text](topic:ia/slug)` for a state topic. The build fails on a link to a topic that does not exist.
 
 Callouts: wrap text in `:::tip` / `:::warning` / `:::danger` and `:::`.
+
+## Training course
+
+The course lives in `content/course/`. `course.yml` lists the levels and every planned chapter in order; a chapter listed there without a file shows as "in development". Each chapter is `content/course/chapters/<slug>.md`: the lesson is the Markdown body, and the front matter holds the exercises. `build/course.py` validates and renders it to `course/<slug>/`.
+
+```yaml
+---
+title: Water fundamentals
+slug: water-fundamentals      # must match the file name and course.yml
+level: 1                      # must match the level in course.yml
+minutes: 30
+summary: One sentence.
+objectives: [...]
+read: [boil-water, ia/flood]  # encyclopedia topics to read alongside
+quiz:
+  - q: Question text
+    choices: [right answer, wrong, wrong, wrong]
+    answer: 0                 # 0-based; the build shuffles choices with a fixed seed
+    why: Explanation shown after checking (Markdown)
+    # keep_order: true        # for "all of the above" style questions
+scenarios:
+  - title: Short name
+    setup: The situation (Markdown)
+    ask: What the learner must decide (Markdown)
+    model: The model answer (Markdown)
+    points: [what a good answer covers, used for self-grading]
+drills: [real-world practice, Markdown]
+sources: [{name, url, license}]
+reviewed: 2026-11-28
+---
+```
+
+Links work as in topics, plus `[text](chapter:slug)` to another chapter. A chapter is complete when the learner scores 80% or more on the quiz and reveals and self-grades every scenario. Progress and written answers are stored only on the device (IndexedDB key `course`), so the encrypted backup includes them. "Copy for AI coach" copies the problem, the learner's answer and the grading points to the clipboard for pasting into any AI chat; the app itself never calls an AI or a server.
 
 ## Offline
 
