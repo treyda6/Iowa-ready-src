@@ -41,9 +41,11 @@ jobs:
           cache: pip
       - run: pip install -r requirements.txt -r requirements-data.txt
       - name: Install osmium and the pmtiles CLI
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq osmium-tool
-          url=$(curl -s https://api.github.com/repos/protomaps/go-pmtiles/releases/latest \
+          url=$(curl -s -H "Authorization: Bearer $GH_TOKEN" https://api.github.com/repos/protomaps/go-pmtiles/releases/latest \
             | python3 -c "import json,sys; a=json.load(sys.stdin)['assets']; print([x['browser_download_url'] for x in a if 'Linux_x86_64' in x['name']][0])")
           curl -sL "$url" | sudo tar xz -C /usr/local/bin pmtiles
           pmtiles version
