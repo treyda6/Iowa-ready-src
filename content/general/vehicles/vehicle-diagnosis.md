@@ -7,8 +7,7 @@ summary: Your eyes, ears and nose find most problems. Every engine needs fuel, s
 tags: [vehicle, diagnosis, no start, troubleshooting, warning lights, smoke, fluids, mechanic, field repair]
 level: advanced
 sources:
-  - name: "EPA: On-Board Diagnostics (OBD)"
-    url: https://www.epa.gov/state-and-local-transportation/vehicle-emissions-board-diagnostics-obd
+  - name: "EPA: On-Board Diagnostics (OBD) program"
     license: Public domain (US government)
   - name: "NHTSA: Tires"
     url: https://www.nhtsa.gov/equipment/tires
