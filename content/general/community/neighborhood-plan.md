@@ -48,11 +48,11 @@ You do not need a formal group. Start with the five to ten households closest to
 
 ## Rural neighborhoods
 
-On farms, the "neighborhood" might be several miles of gravel road. Agree on who checks which places after a blizzard or storm, and who has equipment to clear the road. Share your plan for livestock.
+On farms, the "neighborhood" might be several miles of gravel road. Agree on who checks which places after a blizzard or storm, and who has equipment to clear the road. Share your plan for livestock. See [livestock in disasters](topic:ia/livestock-disasters-iowa).
 
 ## Get trained
 
-**CERT** (Community Emergency Response Team) is a free FEMA-supported program that teaches volunteers disaster preparedness, fire safety, light search and rescue, disaster first aid and team organization. Ask your county emergency management office whether there is a program near you..
+**CERT** (Community Emergency Response Team) is a free FEMA-supported program that teaches volunteers disaster preparedness, fire safety, light search and rescue, disaster first aid and team organization. Ask your county emergency management office whether there is a program near you. See [Iowa emergency contacts](topic:ia/iowa-emergency-contacts)..
 
 ## Mutual aid in a long crisis
 
