@@ -12,6 +12,8 @@ objectives:
 read:
   - signal-plan
   - ia/tornado
+  - warning-response
+  - stress-response
 quiz:
   - q: "Using the rule of threes, which need usually comes first for a person stranded outdoors in an Iowa January?"
     choices: ["Food", "Shelter from the cold", "Water", "Signaling for rescue"]
@@ -137,7 +139,7 @@ sources:
     license: Public domain (US government)
   - name: "US Army FM 21-76, Survival (1992), chapter 2: Psychology of survival"
     license: Public domain (US government)
-  - name: "National Weather Service: Winter driving safety"
+  - name: "National Weather Service: Winter Weather Safety"
     url: https://www.weather.gov/safety/winter
     license: Public domain (US government)
 reviewed: 2026-11-28
