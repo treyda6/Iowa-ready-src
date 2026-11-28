@@ -20,7 +20,7 @@
     {% endfor %}
   </section>
   {% endif %}
-  <div class="prose">{{ t.body_html|safe }}</div>
+  <div class="prose">{{ t.body_html|replace("__ROOT__", root)|safe }}</div>
   {% if t.terms %}
   <section class="print-only terms">
     <h2>Terms used</h2>

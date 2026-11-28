@@ -1,0 +1,30 @@
+name: Check source links
+
+on:
+  pull_request:
+    paths: ["content/**"]
+  schedule:
+    - cron: "17 11 * * 1"   # Mondays, 5:17 AM Central (standard time)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  links:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check every URL in topic sources and text
+        uses: lycheeverse/lychee-action@v2
+        with:
+          # Some government sites refuse automated requests (403) or rate-limit (429);
+          # those are reported but not treated as broken. fda.gov answers automated
+          # requests with 404 even for live pages, so it is skipped (checked by hand).
+          args: >-
+            --no-progress --max-retries 3 --timeout 30
+            --accept 200..=299,403,429
+            --user-agent "Mozilla/5.0 (compatible; link-check)"
+            --exclude "^https://www\.fda\.gov/"
+            "content/**/*.md"
+          fail: true

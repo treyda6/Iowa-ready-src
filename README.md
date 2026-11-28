@@ -45,6 +45,8 @@ reviewed: 2026-11-27
 ---
 ```
 
+Link to another topic with `[text](topic:slug)` for a general topic or `[text](topic:ia/slug)` for a state topic. The build fails on a link to a topic that does not exist.
+
 Callouts: wrap text in `:::tip` / `:::warning` / `:::danger` and `:::`.
 
 ## Offline

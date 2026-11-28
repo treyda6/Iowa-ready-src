@@ -127,7 +127,8 @@ def link_glossary(body_html: str, glossary: dict[str, str]) -> tuple[str, list[s
 
         def repl(m):
             key = lookup[m.group(1).lower()]
-            if key in used:
+            # Acronyms (AED, SAME, FRS) match only in capitals, so "same" stays plain.
+            if key in used or (key.isupper() and m.group(0) != key):
                 return m.group(0)
             used.append(key)
             return (f'<button type="button" class="term" data-term="{html.escape(key)}">'
@@ -135,6 +136,28 @@ def link_glossary(body_html: str, glossary: dict[str, str]) -> tuple[str, list[s
 
         out.append(pattern.sub(repl, part))
     return "".join(out), used
+
+
+TOPIC_LINK_RE = re.compile(r'href="topic:([a-z0-9-]+(?:/[a-z0-9-]+)?)"')
+
+
+def resolve_topic_links(topics: list[dict]) -> None:
+    """Turn href="topic:slug" (general) or href="topic:ia/slug" (state) into
+    links with a __ROOT__ placeholder (filled per page by the template), and
+    fail the build on a link to a missing topic."""
+    by_key = {}
+    for t in topics:
+        key = t["slug"] if t["state"] == "general" else f"{t['state']}/{t['slug']}"
+        by_key[key] = t["url"]
+    for t in topics:
+        def repl(m, t=t):
+            target = by_key.get(m.group(1))
+            if not target:
+                raise BuildError(f"{t['source_path']}: link to unknown topic '{m.group(1)}'")
+            return f'href="__ROOT__{target}"'
+
+        t["body_html"] = TOPIC_LINK_RE.sub(repl, t["body_html"])
+        t["raw_html"] = TOPIC_LINK_RE.sub(repl, t["raw_html"])
 
 
 def plain_text(body_html: str) -> str:
@@ -179,7 +202,7 @@ def build() -> dict:
         meta, body = split_front_matter(path.read_text(encoding="utf-8"), path)
         validate(meta, path, areas, states)
         meta.setdefault("level", "basic")
-        meta.setdefault("tags", [])
+        meta["tags"] = [str(x) for x in meta.get("tags") or []]
         meta.setdefault("essential", False)
         meta["reviewed"] = str(meta["reviewed"])
         url = topic_url(meta)
@@ -193,6 +216,7 @@ def build() -> dict:
                        "source_path": str(path.relative_to(ROOT))})
 
     topics.sort(key=lambda t: (t["area"], t["title"].lower()))
+    resolve_topic_links(topics)
 
     if DIST.exists():
         shutil.rmtree(DIST)
