@@ -1,7 +1,7 @@
 /* Manuals: find a manual in free public libraries that allow browser downloads
    (Internet Archive, Wikimedia Commons), or import a file, and keep it on this
    device in IndexedDB. Searches go straight from the browser to those libraries;
-   nothing is sent to Iowa Ready and nothing is written to the repository. */
+   nothing is sent to Handcrank and nothing is written to the repository. */
 (function () {
   "use strict";
   var $ = function (id) { return document.getElementById(id); };

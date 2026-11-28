@@ -360,7 +360,7 @@
         salt: b64(salt), iv: b64(iv), data: b64(ct) });
       var a = document.createElement("a");
       a.href = URL.createObjectURL(new Blob([file], { type: "application/json" }));
-      a.download = "iowa-ready-backup-" + new Date().toISOString().slice(0, 10) + ".irb";
+      a.download = "handcrank-backup-" + new Date().toISOString().slice(0, 10) + ".irb";
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000);
       $("bk-pass1").value = $("bk-pass2").value = "";
@@ -389,7 +389,7 @@
         setTimeout(function () { location.hash = "#ready"; location.reload(); }, 800);
       });
     }).catch(function (e) {
-      bkMsg(e && e.message === "format" ? "THAT IS NOT AN IOWA READY BACKUP FILE." : "WRONG PASSPHRASE OR DAMAGED FILE.", "red");
+      bkMsg(e && e.message === "format" ? "THAT IS NOT A HANDCRANK BACKUP FILE." : "WRONG PASSPHRASE OR DAMAGED FILE.", "red");
     });
   });
   $("bk-erase").addEventListener("click", function () {

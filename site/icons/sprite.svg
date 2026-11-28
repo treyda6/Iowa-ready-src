@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg">
-<!-- Iowa Ready icon sprite: 24px stroke icons. Use: <svg class="ico"><use href="ROOT/icons/sprite.svg#i-name"/></svg>. Styled by .ico in app.css. -->
+<!-- Handcrank icon sprite: 24px stroke icons. Use: <svg class="ico"><use href="ROOT/icons/sprite.svg#i-name"/></svg>. Styled by .ico in app.css. -->
 <symbol id="i-mark" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 12.5l2.6 2.6L16 9.5"/></symbol>
 <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 10.5L12 4l8 6.5"/><path d="M6 9v11h12V9"/><path d="M10 20v-5h4v5"/></symbol>
 <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></symbol>

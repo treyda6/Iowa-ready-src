@@ -1,4 +1,4 @@
-/* Iowa Ready app shell: theme, online status, service worker, glossary popovers, checklists, print. */
+/* Handcrank app shell: theme, online status, service worker, glossary popovers, checklists, print. */
 (function () {
   "use strict";
   var root = document.body.dataset.root || "./";

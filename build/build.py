@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the Iowa Ready static site.
+"""Build the Handcrank static site.
 
 Reads Markdown topics from content/, renders them with Jinja templates,
 writes the search documents, the offline manifest and a versioned
@@ -29,7 +29,7 @@ SITE = ROOT / "site"
 TEMPLATES = Path(__file__).resolve().parent / "templates"
 DIST = ROOT / os.environ.get("DIST_DIR", "dist")
 
-APP_NAME = "Iowa Ready"
+APP_NAME = "Handcrank"
 LEVELS = {"basic", "advanced"}
 REQUIRED = ["title", "slug", "area", "state", "summary", "sources", "reviewed"]
 SLUG_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
