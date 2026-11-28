@@ -43,7 +43,10 @@ jobs:
         with:
           path: data/maps
           key: ${{ steps.week.outputs.key }}
-          restore-keys: mapdata-v2-
+          # Fall back to the newest older copy, so a failed download never blanks the map.
+          restore-keys: |
+            mapdata-v2-
+            mapdata-v1-
       - name: Install pmtiles CLI
         if: steps.cache.outputs.cache-hit != 'true'
         run: |
@@ -52,10 +55,14 @@ jobs:
           curl -sL "$url" | tar xz -C /usr/local/bin pmtiles
           pmtiles version
       - name: Fetch map data (Protomaps basemap, OSM points and lines, Census counties)
+        id: fetch
         if: steps.cache.outputs.cache-hit != 'true'
+        # Public data servers (Overpass especially) are sometimes down. Keep building with
+        # the restored older copy instead of failing the deploy; the next build retries.
+        continue-on-error: true
         run: python scripts/fetch_map_data.py ia
       - name: Save map data
-        if: steps.cache.outputs.cache-hit != 'true'
+        if: steps.cache.outputs.cache-hit != 'true' && steps.fetch.outcome == 'success'
         uses: actions/cache/save@v4
         with:
           path: data/maps
