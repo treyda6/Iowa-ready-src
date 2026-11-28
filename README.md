@@ -49,6 +49,39 @@ Link to another topic with `[text](topic:slug)` for a general topic or `[text](t
 
 Callouts: wrap text in `:::tip` / `:::warning` / `:::danger` and `:::`.
 
+## Training course
+
+The course lives in `content/course/`. `course.yml` lists the levels and every planned chapter in order; a chapter listed there without a file shows as "in development". Each chapter is `content/course/chapters/<slug>.md`: the lesson is the Markdown body, and the front matter holds the exercises. `build/course.py` validates and renders it to `course/<slug>/`.
+
+```yaml
+---
+title: Water fundamentals
+slug: water-fundamentals      # must match the file name and course.yml
+level: 1                      # must match the level in course.yml
+minutes: 30
+summary: One sentence.
+objectives: [...]
+read: [boil-water, ia/flood]  # encyclopedia topics to read alongside
+quiz:
+  - q: Question text
+    choices: [right answer, wrong, wrong, wrong]
+    answer: 0                 # 0-based; the build shuffles choices with a fixed seed
+    why: Explanation shown after checking (Markdown)
+    # keep_order: true        # for "all of the above" style questions
+scenarios:
+  - title: Short name
+    setup: The situation (Markdown)
+    ask: What the learner must decide (Markdown)
+    model: The model answer (Markdown)
+    points: [what a good answer covers, used for self-grading]
+drills: [real-world practice, Markdown]
+sources: [{name, url, license}]
+reviewed: 2026-11-28
+---
+```
+
+Links work as in topics, plus `[text](chapter:slug)` to another chapter. A chapter is complete when the learner scores 80% or more on the quiz and reveals and self-grades every scenario. Progress and written answers are stored only on the device (IndexedDB key `course`), so the encrypted backup includes them. "Copy for AI coach" copies the problem, the learner's answer and the grading points to the clipboard for pasting into any AI chat; the app itself never calls an AI or a server.
+
 ## Offline
 
 - `sw.js` precaches the app shell and search index on install, then serves everything cache first.

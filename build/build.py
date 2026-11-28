@@ -21,6 +21,8 @@ import markdown
 import yaml
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 
+import course as course_mod
+
 ROOT = Path(__file__).resolve().parent.parent
 CONTENT = ROOT / "content"
 SITE = ROOT / "site"
@@ -199,6 +201,8 @@ def build() -> dict:
     topics = []
     seen_urls = {}
     for path in sorted(CONTENT.rglob("*.md")):
+        if path.is_relative_to(CONTENT / "course"):
+            continue  # training course chapters are built by build/course.py
         meta, body = split_front_matter(path.read_text(encoding="utf-8"), path)
         validate(meta, path, areas, states)
         meta.setdefault("level", "basic")
@@ -284,6 +288,15 @@ def build() -> dict:
     render("tools.html", "tools/", readiness=readiness)
     render("status.html", "status/", map_state="ia")
 
+    # ---- training course (content/course/, logic in build/course.py)
+    course = course_mod.load_course(CONTENT, split_front_matter, load_yaml, BuildError)
+    course_docs = []
+    if course:
+        course_docs = course_mod.build_course(
+            course, md_to_html=md_to_html, link_glossary=link_glossary, glossary=glossary,
+            topic_urls=course_mod.topic_index(topics), render=render, BuildError=BuildError,
+            plain_text=plain_text)
+
     # ---- search documents (MiniSearch indexes these in the browser)
     docs = []
     for i, t in enumerate(topics):
@@ -296,6 +309,8 @@ def build() -> dict:
         docs.append({"id": len(topics) + j, "type": "term", "title": term, "url": "glossary/#" + slugify(term),
                      "area": "glossary", "areaName": "Glossary", "state": "general",
                      "summary": definition, "tags": "", "headings": "", "text": definition})
+    for d in course_docs:
+        docs.append({"id": len(docs), **d})
     write_json(DIST / "search-index.json", {"built": common["built_at"], "docs": docs})
     write_json(DIST / "glossary.json", glossary)
 

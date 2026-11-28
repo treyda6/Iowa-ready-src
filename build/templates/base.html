@@ -29,12 +29,13 @@
 </main>
 <footer class="foot wrap">
   <p class="disclaimer"><strong>Educational content only.</strong> Not a substitute for professional medical, legal or emergency guidance. Always follow official instructions during an emergency. In danger, call 911.</p>
-  <p class="foot-links"><a href="{{ root }}about/">About and sources</a> · <a href="{{ root }}glossary/">Glossary</a> · <a href="{{ root }}offline/">Offline settings</a> · <a href="{{ root }}print/binder/">Print binder</a></p>
+  <p class="foot-links"><a href="{{ root }}about/">About and sources</a> · <a href="{{ root }}glossary/">Glossary</a> · <a href="{{ root }}course/">Training course</a> · <a href="{{ root }}offline/">Offline settings</a> · <a href="{{ root }}print/binder/">Print binder</a></p>
   <p class="mono dim">BUILD {{ built_date }}</p>
 </footer>
 <nav class="tabbar" aria-label="Main">
   <a href="{{ root }}" {% if url == "" %}aria-current="page"{% endif %}><span aria-hidden="true">⌂</span>Home</a>
   <a href="{{ root }}search/" {% if url == "search/" %}aria-current="page"{% endif %}><span aria-hidden="true">⌕</span>Search</a>
+  <a href="{{ root }}course/" {% if url.startswith("course/") %}aria-current="page"{% endif %}><span aria-hidden="true">▲</span>Train</a>
   <a href="{{ root }}map/" {% if url == "map/" %}aria-current="page"{% endif %}><span aria-hidden="true">⌖</span>Map</a>
   <a href="{{ root }}tools/" {% if url == "tools/" %}aria-current="page"{% endif %}><span aria-hidden="true">☰</span>Tools</a>
   <a href="{{ root }}status/" {% if url == "status/" %}aria-current="page"{% endif %}><span aria-hidden="true">◉</span>Status</a>
