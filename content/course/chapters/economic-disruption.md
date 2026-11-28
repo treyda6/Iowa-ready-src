@@ -120,8 +120,7 @@ sources:
   - name: "Consumer Financial Protection Bureau: Building an emergency fund"
     url: https://www.consumerfinance.gov/an-essential-guide-to-building-an-emergency-fund/
     license: Public domain (US government)
-  - name: "Federal Trade Commission: Avoiding scams after a disaster"
-    url: https://consumer.ftc.gov/articles/avoiding-and-reporting-scams-after-disaster
+  - name: "Federal Trade Commission: guidance on avoiding scams after a disaster (consumer.ftc.gov)"
     license: Public domain (US government)
   - name: "Iowa Workforce Development"
     url: https://workforce.iowa.gov/
