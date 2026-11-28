@@ -61,7 +61,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .hero h1 { font-size: 1.5rem; }
 .kicker, .section-title { color: var(--amber); font-size: .78rem; letter-spacing: .12em; margin: 1.6em 0 .6em; }
 .hero .kicker { margin-top: 0; }
-.readouts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; }
+.readouts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 14px; }
 .readout { display: flex; flex-direction: column; gap: 2px; padding: 10px; border: 1px solid var(--line); border-radius: 8px;
   background: var(--bg); color: var(--text); text-decoration: none; font-size: .68rem; }
 .readout strong { font-size: .95rem; }
@@ -172,3 +172,20 @@ progress { width: 100%; height: 10px; accent-color: var(--green); margin-top: 10
 .maplibregl-ctrl-attrib a { color: var(--dim) !important; }
 .maplibregl-ctrl-scale { background: var(--panel) !important; color: var(--text) !important; border-color: var(--dim) !important; }
 .map-hud .btn { min-height: 40px; }
+
+/* live status */
+.level { display: flex; gap: 16px; align-items: center; border-width: 2px; }
+.level-num { font-size: 3.2rem; font-weight: 700; min-width: 1.4ch; text-align: center; line-height: 1; }
+.level-side { flex: 1; }
+.level-name { font-weight: 700; letter-spacing: .08em; }
+.level[data-level="1"] { border-color: var(--red); } .level[data-level="1"] .level-num, .level[data-level="1"] .level-name { color: var(--red); }
+.level[data-level="2"] { border-color: var(--red); } .level[data-level="2"] .level-num, .level[data-level="2"] .level-name { color: var(--red); }
+.level[data-level="3"] { border-color: var(--amber); } .level[data-level="3"] .level-num, .level[data-level="3"] .level-name { color: var(--amber); text-shadow: var(--glow-a); }
+.level[data-level="4"] { border-color: var(--amber); } .level[data-level="4"] .level-num, .level[data-level="4"] .level-name { color: var(--amber); }
+.level[data-level="5"] { border-color: var(--green); } .level[data-level="5"] .level-num, .level[data-level="5"] .level-name { color: var(--green); text-shadow: var(--glow-g); }
+.level-scale { display: flex; justify-content: space-between; gap: 4px; margin: -6px 0 12px; font-size: .62rem; letter-spacing: .04em; }
+.level-scale .l1, .level-scale .l2 { color: var(--red); } .level-scale .l3, .level-scale .l4 { color: var(--amber); } .level-scale .l5 { color: var(--green); }
+details.alert { border: 1px solid var(--line); border-left: 4px solid var(--amber); border-radius: 0 8px 8px 0; padding: 8px 12px; margin: 8px 0; background: var(--panel); }
+details.alert.lvl-1, details.alert.lvl-2 { border-left-color: var(--red); }
+details.alert summary { cursor: pointer; }
+details.alert p { white-space: normal; }

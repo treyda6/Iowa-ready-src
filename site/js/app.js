@@ -66,6 +66,19 @@
     pack.className = "mono " + (last ? "green" : "amber");
   }
 
+  // Home readout: last live-status level (saved on this device by the Status page)
+  var lvl = document.getElementById("level-status");
+  if (lvl) {
+    try {
+      var snap = JSON.parse(store.get("ir-status") || "null");
+      if (snap && snap.level) {
+        var names = { 1: "SEVERE", 2: "HIGH", 3: "ELEVATED", 4: "ADVISORY", 5: "NORMAL" };
+        lvl.textContent = snap.level + " " + names[snap.level];
+        lvl.className = "mono " + (snap.level <= 2 ? "red" : snap.level <= 4 ? "amber" : "green");
+      }
+    } catch (e) {}
+  }
+
   // Glossary: definitions on tap
   var pop = document.getElementById("term-pop");
   var glossary = null;
