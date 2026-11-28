@@ -461,7 +461,10 @@
     $("sheet-body").innerHTML = html;
     $("sheet").hidden = false;
   }
-  $("sheet-close").addEventListener("click", function () { $("sheet").hidden = true; });
+  $("sheet-close").addEventListener("click", function () {
+    $("sheet").hidden = true;
+    if (map && map.getSource("owner")) map.getSource("owner").setData({ type: "FeatureCollection", features: [] });
+  });
 
   function poiHtml(f) {
     var p = f.properties, c = f.geometry.coordinates, out = [];
@@ -483,6 +486,130 @@
       '<button type="button" class="btn" data-home="' + s.code + '">Make it my home state</button></p>';
   }
 
+  // --- "Who owns this land?": tap any spot. The county comes from the saved county
+  // lines (works offline). The owner lookup is live and only runs when the user taps the
+  // button: it sends that spot's coordinates to public government map servers (USGS
+  // PAD-US for public land, and the state's own parcel service where one exists).
+  var PARCELS = {
+    wi: { name: "Wisconsin Statewide Parcels (State Cartographer's Office)",
+      url: "https://services3.arcgis.com/n6uYoouQZW75n5WI/ArcGIS/rest/services/Wisconsin_Statewide_Parcels_DB/FeatureServer/0",
+      owner: ["OWNERNME1", "OWNERNME2"], id: "PARCELID", acres: "GISACRES", site: ["SITEADRESS"], mail: ["PSTLADRESS"] },
+    nc: { name: "NC OneMap statewide parcels",
+      url: "https://services.nconemap.gov/secure/rest/services/NC1Map_Parcels/FeatureServer/1",
+      owner: ["ownname"], id: "parno", acres: "gisacres", site: ["siteadd"], mail: ["mailadd", "mcity", "mstate", "mzip"] },
+    mt: { name: "Montana Cadastral (Montana State Library, Department of Revenue)",
+      url: "https://gisservice.mt.gov/ArcGIS/rest/services/msdi_cadastral_map_v1/MapServer/1",
+      owner: ["OwnerName"], id: "PARCELID", acres: "GISAcres", site: [], mail: ["OwnerAddress1", "OwnerCity", "OwnerState", "OwnerZipCode"] },
+    fl: { name: "Florida statewide cadastral (county property appraisers, Florida Department of Revenue)",
+      url: "https://services9.arcgis.com/Gh9awoU677aKree0/arcgis/rest/services/Florida_Statewide_Cadastral/FeatureServer/0",
+      owner: ["OWN_NAME"], id: "PARCEL_ID", sqft: "LND_SQFOOT", site: ["PHY_ADDR1", "PHY_CITY"], mail: ["OWN_ADDR1", "OWN_CITY", "OWN_STATE", "OWN_ZIPCD"] },
+    nv: { name: "Nevada statewide parcels (Division of State Lands, 2018 snapshot, may be out of date)",
+      url: "https://gis.dot.nv.gov/agsphs/rest/services/Reference/Statewide_Parcels/MapServer/0",
+      owner: ["OwnerName"], id: "APN", acres: "Acres", site: ["SiteAddress", "SiteCity"], mail: [] }
+  };
+  var PADUS = "https://edits.nationalmap.gov/arcgis/rest/services/PAD-US/PAD_US_4_1/MapServer/0";
+  var countyCache = {};
+  function countyFile(code) {
+    if (!countyCache[code]) countyCache[code] = fetch(base + "maps/" + code + "-counties.geojson").then(function (r) { return r.json(); })
+      .catch(function (e) { delete countyCache[code]; throw e; });
+    return countyCache[code];
+  }
+  function inRing(pt, ring) {
+    var inside = false;
+    for (var i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+      var xi = ring[i][0], yi = ring[i][1], xj = ring[j][0], yj = ring[j][1];
+      if (((yi > pt[1]) !== (yj > pt[1])) && (pt[0] < (xj - xi) * (pt[1] - yi) / (yj - yi) + xi)) inside = !inside;
+    }
+    return inside;
+  }
+  function inPolygon(pt, rings) {
+    if (!inRing(pt, rings[0])) return false;
+    for (var i = 1; i < rings.length; i++) if (inRing(pt, rings[i])) return false;
+    return true;
+  }
+  function countyAt(code, pt) {
+    return countyFile(code).then(function (gj) {
+      for (var i = 0; i < gj.features.length; i++) {
+        var g = gj.features[i].geometry;
+        var polys = g.type === "Polygon" ? [g.coordinates] : g.coordinates;
+        if (polys.some(function (p) { return inPolygon(pt, p); })) return gj.features[i].properties.name;
+      }
+      return null;
+    }).catch(function () { return null; });
+  }
+  function searchLink(q, label) {
+    return '<a href="https://duckduckgo.com/?q=' + encodeURIComponent(q) + '" target="_blank" rel="noopener">' + esc(label) + "</a>";
+  }
+  function spotHtml(code, pt, county) {
+    var st = INFO[code], out = [];
+    out.push('<p class="mono small">' + fmtCoord(pt) + (me ? " · " + distText(pt) : "") + "</p>");
+    if (county) out.push("<p>" + esc(county) + " County, " + esc(st.name) + "</p>");
+    out.push('<p><button type="button" class="btn btn-primary" data-owner="' + code + '" data-lon="' + pt[0] + '" data-lat="' + pt[1] + '">Who owns this land?</button></p>');
+    out.push('<p class="small dim">Needs signal. Sends this spot\'s coordinates to public government map servers' +
+      (PARCELS[code] ? " (USGS and " + esc(st.name) + "'s parcel service)" : " (USGS public land data)") + ". Nothing else is sent.</p>");
+    out.push('<div id="owner-out"></div>');
+    return out.join("");
+  }
+  function arcgis(url, pt) {
+    var q = url + "/query?f=json&geometry=" + pt[0] + "," + pt[1] + "&geometryType=esriGeometryPoint&inSR=4326" +
+      "&spatialRel=esriSpatialRelIntersects&outFields=*&returnGeometry=true&outSR=4326&geometryPrecision=6";
+    var ctl = window.AbortController ? new AbortController() : null;
+    var t = ctl && setTimeout(function () { ctl.abort(); }, 20000);
+    return fetch(q, ctl ? { signal: ctl.signal } : {}).then(function (r) { return r.json(); }).then(function (d) {
+      if (t) clearTimeout(t);
+      if (d.error) throw new Error(d.error.message || "server error");
+      return d.features || [];
+    });
+  }
+  function join(a, keys) { return keys.map(function (k) { return a[k]; }).filter(function (v) { return v && String(v).trim(); }).join(", "); }
+  function showOutline(features) {
+    var gj = { type: "FeatureCollection", features: features.filter(function (f) { return f.geometry && f.geometry.rings; }).map(function (f) {
+      return { type: "Feature", properties: {}, geometry: { type: "Polygon", coordinates: f.geometry.rings } };
+    }) };
+    if (map.getSource("owner")) map.getSource("owner").setData(gj);
+    else {
+      map.addSource("owner", { type: "geojson", data: gj });
+      map.addLayer({ id: "owner-fill", type: "fill", source: "owner", paint: { "fill-color": "#ffb627", "fill-opacity": 0.15 } });
+      map.addLayer({ id: "owner-line", type: "line", source: "owner", paint: { "line-color": "#ffb627", "line-width": 2 } });
+    }
+  }
+  function lookupOwner(code, pt, county) {
+    var box = $("owner-out"), st = INFO[code], cfg = PARCELS[code];
+    box.innerHTML = '<p class="mono small dim">LOOKING UP…</p>';
+    var jobs = [arcgis(PADUS, pt).catch(function () { return null; })];
+    if (cfg) jobs.push(arcgis(cfg.url, pt).catch(function () { return null; }));
+    Promise.all(jobs).then(function (res) {
+      var html = [], outline = [];
+      var pub = res[0], parcels = res[1];
+      if (pub && pub.length) {
+        var a = pub[0].attributes;
+        html.push('<p class="mono small amber">PUBLIC LAND</p><p><strong>' + esc(a.Unit_Nm || "Public land") + "</strong></p>" +
+          "<p>Managed by " + esc(a.Mang_Name || a.Own_Name || "a public agency") + (a.Pub_Access ? " · Public access: " + esc(a.Pub_Access) : "") + "</p>" +
+          '<p class="small dim">USGS Protected Areas Database (PAD-US). Check the managing agency\'s rules before entering.</p>');
+        outline = outline.concat(pub);
+      }
+      if (parcels && parcels.length) {
+        var p = parcels[0].attributes;
+        var acres = cfg.acres && p[cfg.acres] ? (+p[cfg.acres]).toFixed(2) : cfg.sqft && p[cfg.sqft] ? (p[cfg.sqft] / 43560).toFixed(2) : "";
+        html.push('<p class="mono small amber">PARCEL</p><p><strong>' + esc(join(p, cfg.owner) || "Owner not listed") + "</strong></p>" +
+          (join(p, cfg.site) ? "<p>" + esc(join(p, cfg.site)) + "</p>" : "") +
+          '<p class="small">' + (p[cfg.id] ? "Parcel " + esc(p[cfg.id]) : "") + (acres ? " · " + acres + " acres" : "") + "</p>" +
+          (join(p, cfg.mail) ? '<p class="small dim">Owner mailing address: ' + esc(join(p, cfg.mail)) + "</p>" : "") +
+          '<p class="small dim">Source: ' + esc(cfg.name) + ". Not a survey; confirm with the county.</p>");
+        outline = outline.concat(parcels.slice(0, 1));
+      } else if (cfg && parcels === null) {
+        html.push("<p class=\"small\">The " + esc(st.name) + " parcel service did not answer. Try again, or use the county link below.</p>");
+      }
+      if (!html.length) html.push("<p>No public land record here. " + (cfg ? "No parcel record came back either." : esc(st.name) + " does not publish a free statewide owner map, so check the county.") + "</p>");
+      var c = county ? county + " County " + st.name : st.name;
+      html.push('<p class="small">' + searchLink(c + " assessor parcel search", "Find the " + (county ? county + " County" : "county") + " assessor's property search") +
+        " (owner of record, value, taxes). Most counties offer it free online.</p>");
+      if (!pub && !(cfg && parcels)) html.unshift('<p class="small">Could not reach the lookup servers. Check your signal.</p>');
+      box.innerHTML = html.join("");
+      if (outline.length) showOutline(outline);
+    });
+  }
+
   function bindMap() {
     map.on("click", function (e) {
       var hit = map.queryRenderedFeatures(e.point, { layers: ["poi"] })[0];
@@ -490,7 +617,13 @@
       if (!map.getLayer("us-fill")) return;
       var st = map.queryRenderedFeatures(e.point, { layers: ["us-fill"] })[0];
       var info = st && INFO[st.properties.code];
-      if (info && enabled().indexOf(info.code) === -1) openSheet(info.name, stateHtml(info));
+      if (!info) return;
+      if (enabled().indexOf(info.code) === -1) { openSheet(info.name, stateHtml(info)); return; }
+      var pt = [+e.lngLat.lng.toFixed(6), +e.lngLat.lat.toFixed(6)];
+      countyAt(info.code, pt).then(function (county) {
+        openSheet("This spot", spotHtml(info.code, pt, county));
+        $("sheet").dataset.county = county || "";
+      });
     });
     map.on("mouseenter", "poi", function () { map.getCanvas().style.cursor = "pointer"; });
     map.on("mouseleave", "poi", function () { map.getCanvas().style.cursor = ""; });
@@ -540,6 +673,8 @@
     openSheet("Nearest to you", html || "<p>No points of the selected kinds.</p>");
   });
   $("sheet-body").addEventListener("click", function (e) {
+    var own = e.target.closest("button[data-owner]");
+    if (own) { own.disabled = true; lookupOwner(own.dataset.owner, [+own.dataset.lon, +own.dataset.lat], $("sheet").dataset.county); return; }
     var add = e.target.closest("button[data-add]"), mk = e.target.closest("button[data-home]");
     if (add || mk) { $("sheet").hidden = true; if (add) toggleState(add.dataset.add, true); else makeHome(mk.dataset.home); return; }
     var a = e.target.closest("a[data-lon]");
