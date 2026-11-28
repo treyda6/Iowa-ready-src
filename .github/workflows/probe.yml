@@ -1,0 +1,26 @@
+name: Probe APIs (temporary)
+on: pull_request
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          O="Origin: https://treyda6.github.io"
+          for u in "https://api.weather.gov/alerts/active?area=IA" \
+                   "https://api.water.noaa.gov/nwps/v1/gauges?bbox.xmin=-96.7&bbox.ymin=40.3&bbox.xmax=-90.1&bbox.ymax=43.6&srid=EPSG_4326" \
+                   "https://api.water.noaa.gov/nwps/v1/gauges/cedi4" \
+                   "https://air-quality-api.open-meteo.com/v1/air-quality?latitude=41.6&longitude=-93.6&current=us_aqi" ; do
+            echo "=== $u"
+            curl -s -D - -o /tmp/body -H "$O" -H "User-Agent: iowa-ready-probe" "$u" | grep -iE "^(HTTP|access-control|content-type|cache-control)"
+            head -c 600 /tmp/body; echo
+          done
+          echo "=== gauge list summary"
+          curl -s "https://api.water.noaa.gov/nwps/v1/gauges?bbox.xmin=-96.7&bbox.ymin=40.3&bbox.xmax=-90.1&bbox.ymax=43.6&srid=EPSG_4326" | python3 -c "
+          import json,sys; d=json.load(sys.stdin); print(type(d), list(d)[:5] if isinstance(d,dict) else len(d))
+          g=d.get('gauges',d) if isinstance(d,dict) else d
+          print(len(g)); print(json.dumps(g[0])[:1500])
+          ia=[x for x in g if (x.get('state') or {}).get('abbreviation')=='IA']; print('IA gauges', len(ia))"
+          echo "=== NWS alert sample"
+          curl -s -H "User-Agent: iowa-ready-probe" "https://api.weather.gov/alerts/active?area=IA" | python3 -c "
+          import json,sys; d=json.load(sys.stdin); f=d['features']; print(len(f))
+          [print(x['properties']['event'], x['properties']['severity'], x['properties']['geocode'].get('SAME',[])[:5]) for x in f[:8]]"
