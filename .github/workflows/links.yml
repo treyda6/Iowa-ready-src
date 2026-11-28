@@ -22,6 +22,7 @@ jobs:
           # those are reported but not treated as broken. fda.gov answers automated
           # requests with 404 even for live pages, and msc.fema.gov resets automated
           # connections at random, so both are skipped (checked by hand).
+          # gutenberg.org answers automated checks from cloud runners with 503.
           # __ROOT__ links are in-site page links filled in by the build, not files.
           args: >-
             --no-progress --max-retries 3 --timeout 30
@@ -29,6 +30,7 @@ jobs:
             --user-agent "Mozilla/5.0 (compatible; link-check)"
             --exclude "^https://www\.fda\.gov/"
             --exclude "^https://msc\.fema\.gov/"
+            --exclude "^https://www\.gutenberg\.org/"
             --exclude "__ROOT__"
             "content/**/*.md"
           fail: true
