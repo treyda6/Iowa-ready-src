@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+{% block title %}Personal tools · {{ app_name }}{% endblock %}
+{% block main %}
+<h1>Personal tools</h1>
+<p class="lead small">Everything you enter here is saved <strong>only on this device</strong>. It is never sent anywhere. Use an encrypted backup to move it to another phone.</p>
+
+<nav class="tool-tabs" role="tablist" aria-label="Tools">
+  <a role="tab" href="#ready" data-tab="ready">Checklist</a>
+  <a role="tab" href="#gobag" data-tab="gobag">Go-bag</a>
+  <a role="tab" href="#pantry" data-tab="pantry">Pantry</a>
+  <a role="tab" href="#plan" data-tab="plan">Family plan</a>
+  <a role="tab" href="#backup" data-tab="backup">Backup</a>
+</nav>
+
+<div class="panel alert-strip" id="exp-strip" hidden></div>
+
+<!-- Readiness checklist -->
+<section class="tool" id="tab-ready" role="tabpanel" aria-label="Readiness checklist">
+  <div class="score panel">
+    <div class="score-num mono"><span id="score-pct">0</span>%</div>
+    <div class="score-side">
+      <div class="mono score-label" id="score-label">NOT STARTED</div>
+      <div class="bar"><span id="score-bar"></span></div>
+      <div class="small dim mono" id="score-count"></div>
+    </div>
+  </div>
+  {% for g in readiness %}
+  <div class="phase">
+    <h2 class="mono phase-before">{{ g.group|upper }}</h2>
+    <ul>
+    {% for it in g["items"] %}
+      <li><label><input type="checkbox" data-ready="{{ it.id }}"> <span>{{ it.text }}{% if it.url %} <a href="{{ root }}{{ it.url }}" class="small">How</a>{% endif %}</span></label></li>
+    {% endfor %}
+    </ul>
+  </div>
+  {% endfor %}
+</section>
+
+<!-- Go-bag -->
+<section class="tool" id="tab-gobag" role="tabpanel" aria-label="Go-bag" hidden>
+  <p class="small">A go-bag holds what each person needs for 3 days away from home. Tick items as you pack them, and add expiry dates for food, water, batteries and medicine.</p>
+  <form class="add-row" id="gobag-form" autocomplete="off">
+    <label class="sr" for="gb-name">Item</label><input id="gb-name" name="name" placeholder="Item" required>
+    <label class="sr" for="gb-qty">Quantity</label><input id="gb-qty" name="qty" placeholder="Qty" inputmode="numeric" size="3">
+    <label class="sr" for="gb-who">Whose bag</label><input id="gb-who" name="who" placeholder="Whose bag" size="8">
+    <label class="sr" for="gb-exp">Expires</label><input id="gb-exp" name="exp" type="date" title="Expires (optional)">
+    <button type="submit" class="btn btn-primary">Add</button>
+  </form>
+  <p class="small"><button type="button" class="btn" id="gobag-starter">Add the recommended starter list</button></p>
+  <p class="mono small dim" id="gobag-count"></p>
+  <ul class="inv" id="gobag-list"></ul>
+</section>
+
+<!-- Pantry -->
+<section class="tool" id="tab-pantry" role="tabpanel" aria-label="Pantry" hidden>
+  <div class="panel">
+    <label for="people">People in your household (including you)</label>
+    <input id="people" type="number" min="1" max="30" value="1" inputmode="numeric" class="num">
+    <dl class="stats mono" id="pantry-stats"></dl>
+  </div>
+  <form class="add-row" id="pantry-form" autocomplete="off">
+    <label class="sr" for="pt-name">Item</label><input id="pt-name" name="name" placeholder="Item (e.g. canned beans)" required>
+    <label class="sr" for="pt-qty">Quantity</label><input id="pt-qty" name="qty" placeholder="Qty" inputmode="decimal" size="4">
+    <label class="sr" for="pt-unit">Unit</label>
+    <select id="pt-unit" name="unit"><option>cans</option><option>lb</option><option value="gal">gal water</option><option>jars</option><option>boxes</option><option>bags</option><option>items</option></select>
+    <label class="sr" for="pt-exp">Use by</label><input id="pt-exp" name="exp" type="date" title="Use-by date">
+    <button type="submit" class="btn btn-primary">Add</button>
+  </form>
+  <p class="small dim">Sorted by use-by date. <span class="amber">Amber</span> means within 30 days; <span class="red">red</span> means past the date.</p>
+  <ul class="inv" id="pantry-list"></ul>
+</section>
+
+<!-- Family plan -->
+<section class="tool" id="tab-plan" role="tabpanel" aria-label="Family emergency plan" hidden>
+  <p class="small">Fill this in together, then print a copy for each person and keep one in every go-bag. See <a href="{{ root }}t/signal-plan/">Making a family signal plan</a>.</p>
+  <form id="plan-form" autocomplete="off">
+    <fieldset class="panel">
+      <legend class="mono">HOUSEHOLD</legend>
+      <div id="members"></div>
+      <button type="button" class="btn" id="add-member">+ Add a person</button>
+    </fieldset>
+    <fieldset class="panel">
+      <legend class="mono">OUT-OF-AREA CONTACT</legend>
+      <label>Name <input name="contact_name"></label>
+      <label>Phone <input name="contact_phone" type="tel"></label>
+    </fieldset>
+    <fieldset class="panel">
+      <legend class="mono">MEETING PLACES</legend>
+      <label>Right outside home <input name="meet_home" placeholder="e.g. the mailbox"></label>
+      <label>In the neighborhood <input name="meet_near" placeholder="e.g. the church on 5th St"></label>
+      <label>Out of town <input name="meet_far" placeholder="e.g. Grandma's house, Ames"></label>
+    </fieldset>
+    <fieldset class="panel">
+      <legend class="mono">RADIO AND CHECK-INS</legend>
+      <label>Primary channel <input name="radio_primary" placeholder="e.g. GMRS 18, code 12"></label>
+      <label>Backup channel <input name="radio_backup" placeholder="e.g. FRS 3, code 12"></label>
+      <label>Check-in times <input name="radio_times" placeholder="e.g. 5 min before and after each hour"></label>
+    </fieldset>
+    <fieldset class="panel">
+      <legend class="mono">IMPORTANT DOCUMENTS</legend>
+      <p class="small dim">Tick what you have copies of, and note where they are.</p>
+      <div id="docs"></div>
+    </fieldset>
+    <fieldset class="panel">
+      <legend class="mono">NOTES</legend>
+      <label class="sr" for="plan-notes">Notes</label>
+      <textarea id="plan-notes" name="notes" rows="4" placeholder="Pets, utility shut-offs, school plans, anything else"></textarea>
+    </fieldset>
+  </form>
+  <p class="mono small dim" id="plan-saved" role="status" aria-live="polite"></p>
+  <button type="button" class="btn btn-primary" id="plan-print">⎙ Print the family plan</button>
+</section>
+
+<!-- Backup -->
+<section class="tool" id="tab-backup" role="tabpanel" aria-label="Backup" hidden>
+  <div class="panel">
+    <h2 class="mono">EXPORT ENCRYPTED BACKUP</h2>
+    <p class="small">Saves everything on this page, plus your checklist ticks, to one file locked with a passphrase. Without the passphrase nobody can read it, including you, so write it down somewhere safe.</p>
+    <label>Passphrase (at least 10 characters) <input type="password" id="bk-pass1" autocomplete="new-password" minlength="10"></label>
+    <label>Type it again <input type="password" id="bk-pass2" autocomplete="new-password" minlength="10"></label>
+    <button type="button" class="btn btn-primary" id="bk-export">⤓ Download backup file</button>
+  </div>
+  <div class="panel">
+    <h2 class="mono">RESTORE FROM BACKUP</h2>
+    <p class="small">Replaces the personal data on this device with the backup.</p>
+    <label>Backup file <input type="file" id="bk-file" accept=".irb,application/json"></label>
+    <label>Passphrase <input type="password" id="bk-pass3" autocomplete="current-password"></label>
+    <button type="button" class="btn" id="bk-import">⤒ Restore</button>
+  </div>
+  <p class="mono" id="bk-msg" role="status" aria-live="polite"></p>
+  <div class="panel danger-zone">
+    <h2 class="mono">ERASE</h2>
+    <p class="small">Deletes all personal data from this device. Make a backup first if you want to keep it.</p>
+    <button type="button" class="btn" id="bk-erase">Erase all personal data</button>
+  </div>
+</section>
+
+<!-- Print-only family plan -->
+<section class="print-only" id="plan-print-area"></section>
+{% endblock %}
+{% block scripts %}
+<script src="{{ root }}js/store.js" defer></script>
+<script src="{{ root }}js/tools.js" defer></script>
+{% endblock %}

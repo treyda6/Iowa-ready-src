@@ -66,6 +66,17 @@
     pack.className = "mono " + (last ? "green" : "amber");
   }
 
+  // Home readout: items expiring soon (personal data, read locally only)
+  var expEl = document.getElementById("exp-status");
+  if (expEl) window.addEventListener("load", function () {
+    if (!window.IRStore) return;
+    window.IRStore.expiring(30).then(function (list) {
+      var past = list.filter(function (x) { return x.expired; }).length;
+      expEl.textContent = list.length ? list.length + (past ? " (" + past + " PAST)" : "") : "NONE";
+      expEl.className = "mono " + (past ? "red" : list.length ? "amber" : "green");
+    });
+  });
+
   // Glossary: definitions on tap
   var pop = document.getElementById("term-pop");
   var glossary = null;

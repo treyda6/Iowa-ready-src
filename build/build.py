@@ -261,8 +261,16 @@ def build() -> dict:
     render("about.html", "about/", topics=topics)
     render("soon.html", "map/", title="Offline map", step="5",
            what="An offline Iowa map with counties, roads, rivers, hospitals, shelters, fire and police, airports and water sources.")
-    render("soon.html", "tools/", title="Personal tools", step="6",
-           what="Go-bag and pantry inventory with expiry reminders, a family emergency plan and a readiness checklist. Everything stays on this device.")
+    readiness = load_yaml(CONTENT / "readiness.yml")
+    topic_keys = {(t["slug"] if t["state"] == "general" else f"{t['state']}/{t['slug']}"): t["url"] for t in topics}
+    for g in readiness:
+        for it in g["items"]:
+            if it.get("link"):
+                key = it["link"].removeprefix("topic:")
+                if key not in topic_keys:
+                    raise BuildError(f"content/readiness.yml: link to unknown topic '{key}'")
+                it["url"] = topic_keys[key]
+    render("tools.html", "tools/", readiness=readiness)
     render("soon.html", "status/", title="Live status", step="7",
            what="NWS alerts for your county, USGS river gauges, outages and air quality, rolled into a 1 to 5 readiness level.")
 
