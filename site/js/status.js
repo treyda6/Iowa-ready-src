@@ -185,10 +185,14 @@
 
   fetch(root + "maps/" + STATE + "-counties.json").then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (d) {
     counties = d.counties;
-    // River gauge search box: the state's county centers plus a margin.
+    // River gauge search box: the state's own bbox when the data has one, else county centers plus a margin.
+    if (d.bbox && d.bbox.length === 4) {
+      BBOX = "bbox.xmin=" + d.bbox[0] + "&bbox.ymin=" + d.bbox[1] + "&bbox.xmax=" + d.bbox[2] + "&bbox.ymax=" + d.bbox[3] + "&srid=EPSG_4326";
+    } else {
     var xs = counties.map(function (c) { return c.center[0]; }), ys = counties.map(function (c) { return c.center[1]; });
     BBOX = "bbox.xmin=" + (Math.min.apply(null, xs) - 0.6).toFixed(2) + "&bbox.ymin=" + (Math.min.apply(null, ys) - 0.6).toFixed(2) +
       "&bbox.xmax=" + (Math.max.apply(null, xs) + 0.6).toFixed(2) + "&bbox.ymax=" + (Math.max.apply(null, ys) + 0.6).toFixed(2) + "&srid=EPSG_4326";
+    }
     $("county").innerHTML = '<option value="">Choose your county…</option>' + counties.map(function (c) {
       return '<option value="' + c.fips + '">' + esc(c.name) + "</option>";
     }).join("");
