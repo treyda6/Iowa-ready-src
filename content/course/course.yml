@@ -58,6 +58,7 @@ levels:
       - {slug: long-term-medical, title: "Long-term medicine", summary: "Chronic conditions, medicines running out, dental emergencies and childbirth without a hospital."}
       - {slug: mental-health-morale, title: "Mental health, grief and morale", summary: "Depression, trauma, grief and keeping a group going through a long crisis."}
       - {slug: rebuilding-skills, title: "Rebuilding skills", summary: "Soap, charcoal, simple chemistry, tool care and repair when nothing new is coming."}
+      - {slug: vehicle-field-repair, title: "Keeping vehicles running", summary: "Field diagnosis and repair without a shop, EMP and solar storm hardening, and making fuel last when the pumps stop."}
       - {slug: food-production, title: "Long-term food production", summary: "Calorie gardening, seed saving, small livestock and food that lasts a year."}
       - {slug: vulnerable-people, title: "Caring for kids, elders and people with disabilities", summary: "Planning around the people who need the most help, and letting them help too."}
       - {slug: training-program, title: "Train it: drills and keeping skills sharp", summary: "A monthly drill program and a skills log so knowledge turns into habit."}

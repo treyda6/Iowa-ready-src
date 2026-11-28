@@ -256,6 +256,7 @@ def build() -> dict:
                 "basemap": (map_data / f"{code}-basemap.pmtiles").exists(),
                 "poi": (map_data / f"{code}-poi.geojson").exists(),
                 "counties": (map_data / f"{code}-counties.geojson").exists(),
+                "lines": (map_data / f"{code}-lines.geojson").exists(),
                 "meta": json.loads(meta_file.read_text()) if meta_file.exists() else {},
             }
 

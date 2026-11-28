@@ -1,4 +1,4 @@
-/* Personal tools: readiness checklist, go-bag, pantry, family plan, encrypted backup.
+/* Personal tools: readiness checklist, go-bag, pantry, family plan, fuel and range, encrypted backup.
    All data stays on this device (IndexedDB via IRStore). */
 (function () {
   "use strict";
@@ -20,7 +20,7 @@
   }
 
   // ---------------------------------------------------------------- tabs
-  var TABS = ["ready", "gobag", "pantry", "plan", "backup"];
+  var TABS = ["ready", "gobag", "pantry", "plan", "fuel", "backup"];
   function showTab() {
     var t = (location.hash || "#ready").slice(1);
     if (TABS.indexOf(t) < 0) t = "ready";
@@ -185,6 +185,53 @@
     var d = pantry.data();
     d.people = Math.max(1, Math.min(30, parseInt($("people").value, 10) || 1));
     S.set("pantry", d).then(pantry.reload);
+  });
+
+  // ---------------------------------------------------------------- fuel and range
+  var fuelForm = $("fuel-form"), fuel = {};
+  function num(v, d) { var n = parseFloat(v); return isFinite(n) && n >= 0 ? n : d; }
+  function f1(n) { return (Math.round(n * 10) / 10).toLocaleString(); }
+  function f0(n) { return Math.round(n).toLocaleString(); }
+  function renderFuel() {
+    var mpg = num(fuel.mpg, 0) * num(fuel.cond, 1), tank = num(fuel.tank, 0);
+    var inTank = tank * num(fuel.level, 0.5), cans = num(fuel.cans, 0), gal = inTank + cans;
+    var trip = num(fuel.trip, 0), reserve = num(fuel.reserve, 50);
+    var idleGal = num(fuel.idleMin, 10) / 60 * num(fuel.idleGph, 0.3) * 24;
+    if (!mpg || !tank) {
+      $("fuel-stats").innerHTML = "";
+      $("fuel-verdict").textContent = "Enter your miles per gallon and tank size to see your range.";
+      return;
+    }
+    var range = gal * mpg, need = trip ? (trip + reserve) / mpg : 0;
+    $("fuel-stats").innerHTML =
+      "<div><dt>FUEL ON HAND</dt><dd>" + f1(gal) + " GAL</dd></div>" +
+      "<div><dt>RANGE, TANK ONLY</dt><dd>" + f0(inTank * mpg) + " MI</dd></div>" +
+      '<div><dt>RANGE WITH CANS</dt><dd class="green">' + f0(range) + " MI</dd></div>" +
+      "<div><dt>HEAT IN CAR</dt><dd>" + (idleGal ? f1(gal / idleGal) + " DAYS" : "n/a") + "</dd></div>" +
+      (trip ? "<div><dt>TRIP NEEDS</dt><dd>" + f1(need) + " GAL</dd></div>" +
+        '<div><dt>' + (gal >= need ? "LEFT OVER" : "SHORT BY") + '</dt><dd class="' + (gal >= need ? "green" : "red") + '">' + f1(Math.abs(gal - need)) + " GAL</dd></div>" : "");
+    var v = "";
+    if (trip) {
+      if (gal >= need) v = "You can make the " + f0(trip) + "-mile trip and arrive with about " + f0(range - trip) + " miles of range left.";
+      else if (range >= trip) v = "You can reach the destination, but with less than your " + f0(reserve) + "-mile reserve. Fuel gauges get unreliable near empty, so plan a stop or bring more fuel.";
+      else v = "Not enough fuel. You would run dry about " + f0(trip - range) + " miles short. You need " + f1(need - gal) + " more gallons, or a closer destination.";
+    }
+    v += (v ? " " : "") + "Running the engine " + f0(num(fuel.idleMin, 10)) + " minutes an hour for heat uses about " + f1(idleGal) + " gallons a day.";
+    $("fuel-verdict").textContent = v;
+  }
+  function saveFuel() {
+    Array.prototype.forEach.call(fuelForm.elements, function (el) { if (el.name) fuel[el.name] = el.value; });
+    renderFuel();
+    S.set("fuel", fuel);
+  }
+  fuelForm.addEventListener("input", saveFuel);
+  fuelForm.addEventListener("change", saveFuel);
+  fuelForm.addEventListener("submit", function (e) { e.preventDefault(); });
+  S.get("fuel").then(function (v) {
+    fuel = v || {};
+    Array.prototype.forEach.call(fuelForm.elements, function (el) { if (el.name && fuel[el.name] != null) el.value = fuel[el.name]; });
+    Array.prototype.forEach.call(fuelForm.elements, function (el) { if (el.name && fuel[el.name] == null) fuel[el.name] = el.value; });
+    renderFuel();
   });
 
   // ---------------------------------------------------------------- family plan
