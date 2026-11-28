@@ -1,7 +1,7 @@
 {
-  "name": "Iowa Ready",
-  "short_name": "Iowa Ready",
-  "description": "Offline survival and preparedness encyclopedia for Iowa.",
+  "name": "Handcrank",
+  "short_name": "Handcrank",
+  "description": "Offline preparedness field guide that adapts to your state. The basics, for when the system stops working.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

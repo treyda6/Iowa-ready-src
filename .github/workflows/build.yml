@@ -49,8 +49,11 @@ jobs:
             mapdata-v1-
       - name: Install pmtiles CLI
         if: steps.cache.outputs.cache-hit != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          url=$(curl -s https://api.github.com/repos/protomaps/go-pmtiles/releases/latest \
+          # Authenticated: the anonymous API limit is shared across runners and often runs out.
+          url=$(curl -s -H "Authorization: Bearer $GH_TOKEN" https://api.github.com/repos/protomaps/go-pmtiles/releases/latest \
             | python3 -c "import json,sys; a=json.load(sys.stdin)['assets']; print([x['browser_download_url'] for x in a if 'Linux_x86_64' in x['name']][0])")
           curl -sL "$url" | tar xz -C /usr/local/bin pmtiles
           pmtiles version

@@ -1,8 +1,12 @@
-# Iowa Ready
+# Handcrank
 
-An offline-first, installable survival and preparedness encyclopedia for Iowa. It is a static site built by Python and published to GitHub Pages. After the first visit it works with no signal.
+An offline-first, installable preparedness field guide for everyone. Life runs on systems that work so well most of us have never had to know the basics. Handcrank keeps those basics on your phone, adapted to your state, and it works with no signal.
+
+It was first built for Iowa, which is still the most complete state pack. It is a static site built by Python and published to GitHub Pages.
 
 > Educational content only. Not a substitute for professional medical, legal or emergency guidance. Always follow official instructions during an emergency.
+
+Internal storage names (`iowa-ready-personal`, `iowa-ready-manuals`, the `iowa-ready-backup` file format) and the repository names keep the old name on purpose, so data people already saved and backups they already made keep working.
 
 ## Publishing
 
