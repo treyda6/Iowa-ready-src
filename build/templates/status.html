@@ -17,25 +17,25 @@
 <form class="searchbar" id="county-form">
   <label class="sr" for="county">Your county</label>
   <select id="county" name="county"><option value="">Choose your county…</option></select>
-  <button type="button" id="refresh">↻ Refresh</button>
+  <button type="button" id="refresh"><svg class="ico" aria-hidden="true"><use href="{{ root }}icons/sprite.svg#i-refresh"/></svg>Refresh</button>
 </form>
-<p class="small"><button type="button" class="btn" id="use-gps">⌖ Use my location to pick the county</button></p>
+<p class="small"><button type="button" class="btn" id="use-gps"><svg class="ico" aria-hidden="true"><use href="{{ root }}icons/sprite.svg#i-locate"/></svg>Use my location to pick the county</button></p>
 <p class="mono small" id="status-msg" role="status" aria-live="polite"></p>
 
-<h2 class="section-title mono">// WEATHER ALERTS</h2>
+<h2 class="section-title">Weather alerts</h2>
 <div id="alerts"><p class="dim small">No data yet.</p></div>
 
-<h2 class="section-title mono">// RIVERS NEAR YOU</h2>
+<h2 class="section-title">Rivers near you</h2>
 <div id="rivers"><p class="dim small">No data yet.</p></div>
 
-<h2 class="section-title mono">// AIR QUALITY</h2>
+<h2 class="section-title">Air quality</h2>
 <div id="air"><p class="dim small">No data yet.</p></div>
 
-<h2 class="section-title mono">// POWER OUTAGES</h2>
+<h2 class="section-title">Power outages</h2>
 <p class="small">There is no free, open feed of Iowa power outages, so this app cannot track them offline. When online, check <a href="https://poweroutage.us/area/state/iowa" rel="noopener">PowerOutage.us for Iowa</a> or your utility's outage map, and report outages to your utility by phone.</p>
 
-<section class="small dim">
-  <h2 class="section-title mono">// HOW THE LEVEL WORKS</h2>
+<section class="small dim how-level">
+  <h2 class="section-title">How the level works</h2>
   <ul>
     <li><strong>1 Severe:</strong> a tornado warning, an extreme-severity alert, or major flooding at a nearby river gauge.</li>
     <li><strong>2 High:</strong> another warning (severe thunderstorm, flood, blizzard, winter storm, extreme heat or cold), moderate flooding nearby, or very unhealthy air (AQI above 200).</li>

@@ -3,6 +3,14 @@
 html, body { background: #fff !important; color: #000 !important; font: 11pt/1.45 Georgia, "Times New Roman", serif; padding: 0 !important; }
 * { color: #000 !important; background: transparent !important; box-shadow: none !important; text-shadow: none !important; }
 .topbar, .tabbar, .foot-links, .topic-actions, .crumbs, .screen-only, .popover, .toast, .skip, .searchbar, .net, #theme-toggle { display: none !important; }
+.ico, .phase h2::before, .section-title::after, .net::before { display: none !important; }
+.tag { border: 0.5pt solid #000; font: 7.5pt Helvetica, Arial, sans-serif; letter-spacing: .05em; text-transform: uppercase; padding: 0 3pt; }
+.meta { font: 8.5pt Helvetica, Arial, sans-serif; display: block; }
+.meta > * { margin-right: 6pt; display: inline-block; }
+.phase h2 { font: bold 9pt Helvetica, Arial, sans-serif; letter-spacing: .1em; text-transform: uppercase; border: 0 !important; }
+.phase input::before { display: none; }
+.phase { padding: 6pt 10pt; }
+.checklist .phase + .phase { border-top: 1px solid #000 !important; }
 .print-only { display: block !important; }
 span.print-only { display: inline !important; }
 .wrap { max-width: none; padding: 0; }

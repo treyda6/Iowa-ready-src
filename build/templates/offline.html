@@ -4,14 +4,14 @@
 <h1>Offline settings</h1>
 <p class="lead">Save everything to this device so the app works with no signal. Do this on Wi-Fi.</p>
 <section class="panel">
-  <dl class="stats mono">
+  <dl class="stats">
     <div><dt>LAST SAVED</dt><dd id="off-last">NEVER</dd></div>
     <div><dt>LATEST BUILD</dt><dd id="off-build">—</dd></div>
     <div><dt>DOWNLOAD SIZE</dt><dd id="off-size">—</dd></div>
     <div><dt>STORAGE USED</dt><dd id="off-used">—</dd></div>
   </dl>
   <fieldset class="packs" id="off-packs"><legend class="mono">PACKS</legend></fieldset>
-  <button type="button" class="btn btn-primary" id="off-download">⤓ Download everything for offline</button>
+  <button type="button" class="btn btn-primary" id="off-download"><svg class="ico" aria-hidden="true"><use href="{{ root }}icons/sprite.svg#i-download"/></svg>Download everything for offline</button>
   <progress id="off-progress" max="100" value="0" hidden></progress>
   <p class="mono" id="off-msg" role="status" aria-live="polite"></p>
 </section>

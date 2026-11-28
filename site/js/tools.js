@@ -104,8 +104,8 @@
           (it.who ? " · " + esc(it.who) : "") +
           (it.exp ? ' · <span class="exp">' + (cls === "exp-past" ? "EXPIRED " : "USE BY ") + fmtDate(it.exp) + "</span>" : "") +
           "</span></span>" +
-          '<button type="button" class="icon-btn" data-act="edit" aria-label="Edit ' + esc(it.name) + '">✎</button>' +
-          '<button type="button" class="icon-btn" data-act="del" aria-label="Delete ' + esc(it.name) + '">✕</button></li>';
+          '<button type="button" class="icon-btn" data-act="edit" aria-label="Edit ' + esc(it.name) + '">Edit</button>' +
+          '<button type="button" class="icon-btn" data-act="del" aria-label="Delete ' + esc(it.name) + '"><svg class="ico" aria-hidden="true"><use href="' + (document.body.dataset.root || "./") + 'icons/sprite.svg#i-close"/></svg></button></li>';
       }).join("") : '<li class="dim">Nothing here yet.</li>';
       if (cfg.after) cfg.after(data);
     }

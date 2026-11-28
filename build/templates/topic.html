@@ -2,13 +2,13 @@
 {% block title %}{{ t.title }} · {{ app_name }}{% endblock %}
 {% block description %}{{ t.summary }}{% endblock %}
 {% block main %}
-<nav class="crumbs mono" aria-label="Breadcrumb">
-  <a href="{{ root }}">HOME</a> /
-  {% if state %}<a href="{{ root }}states/{{ state.code }}/">{{ state.name|upper }}</a> /{% endif %}
-  <a href="{{ root }}a/{{ area.id }}/">{{ area.name|upper }}</a>
-</nav>
-<div class="topic-actions">
-  <button type="button" class="btn" data-print>⎙ Print or save PDF</button>
+<div class="page-head">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <a href="{{ root }}">Home</a><span class="sep" aria-hidden="true">/</span>
+    {% if state %}<a href="{{ root }}states/{{ state.code }}/">{{ state.name }}</a><span class="sep" aria-hidden="true">/</span>{% endif %}
+    <a href="{{ root }}a/{{ area.id }}/">{{ area.name }}</a>
+  </nav>
+  <div class="topic-actions"><button type="button" class="btn btn-ghost" data-print aria-label="Print or save as PDF"><svg class="ico" aria-hidden="true"><use href="{{ root }}icons/sprite.svg#i-print"/></svg><span class="small">Print</span></button></div>
 </div>
 {% include "_topic_body.html" %}
 <script type="application/json" id="page-terms">{{ t.terms|tojson }}</script>

@@ -1,11 +1,11 @@
 {% extends "base.html" %}
 {% block title %}{{ state.name }} · {{ app_name }}{% endblock %}
 {% block main %}
-<nav class="crumbs mono" aria-label="Breadcrumb"><a href="{{ root }}">HOME</a> / <span>{{ state.name|upper }}</span></nav>
+<nav class="crumbs" aria-label="Breadcrumb"><a href="{{ root }}">Home</a><span class="sep" aria-hidden="true">/</span><span>{{ state.name }}</span></nav>
 <h1>{{ state.name }}</h1>
 <p class="lead">{{ state.blurb }}</p>
 {% for area, topics in groups %}
-<h2 class="section-title mono">// {{ area.name|upper }}</h2>
+<h2 class="section-title">{{ area.name }}</h2>
 {% include "_topic_list.html" %}
 {% else %}
 <p class="dim">No {{ state.name }} topics yet.</p>

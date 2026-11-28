@@ -2,27 +2,27 @@
 {% block title %}{{ c.title }} · Training course · {{ app_name }}{% endblock %}
 {% block description %}{{ c.summary }}{% endblock %}
 {% block main %}
-<nav class="crumbs mono" aria-label="Breadcrumb">
-  <a href="{{ root }}">HOME</a> / <a href="{{ root }}course/">COURSE</a> / <span>LEVEL {{ c.level }} · {{ c.level_info.name|upper }}</span>
-</nav>
-<div class="topic-actions">
-  <button type="button" class="btn" data-print>⎙ Print or save PDF</button>
+<div class="page-head">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <a href="{{ root }}">Home</a><span class="sep" aria-hidden="true">/</span><a href="{{ root }}course/">Course</a><span class="sep" aria-hidden="true">/</span><span>Level {{ c.level }} · {{ c.level_info.name }}</span>
+  </nav>
+  <div class="topic-actions"><button type="button" class="btn btn-ghost" data-print aria-label="Print or save as PDF"><svg class="ico" aria-hidden="true"><use href="{{ root }}icons/sprite.svg#i-print"/></svg><span class="small">Print</span></button></div>
 </div>
 <article class="topic chapter" id="chapter" data-chapter="{{ c.slug }}" data-pass="{{ pass_pct }}" data-quiz-count="{{ c.quiz|length }}" data-scen-count="{{ c.scenarios|length }}">
   <header class="topic-head">
-    <p class="mono kicker">// CHAPTER {{ c.level }}.{{ c.number }} · RANK {{ c.level_info.rank }}</p>
+    <p class="kicker">Chapter {{ c.level }}.{{ c.number }} · Rank {{ c.level_info.rank }}</p>
     <h1>{{ c.title }}</h1>
     <p class="lead">{{ c.summary }}</p>
-    <p class="meta mono dim">{{ c.minutes }} MIN · {{ c.quiz|length }} QUESTIONS · {{ c.scenarios|length }} SCENARIO{{ "" if c.scenarios|length == 1 else "S" }} · REVIEWED {{ c.reviewed }}</p>
+    <p class="meta"><span class="tag">{{ c.minutes }} min</span><span class="tag">{{ c.quiz|length }} questions</span><span class="tag">{{ c.scenarios|length }} scenario{{ "" if c.scenarios|length == 1 else "s" }}</span><span>Reviewed {{ c.reviewed }}</span></p>
     <p class="mono small" id="ch-status" role="status" aria-live="polite"></p>
   </header>
 
   <section class="panel objectives">
-    <h2 class="mono">// OBJECTIVES</h2>
+    <h2>Objectives</h2>
     <p class="small">By the end of this chapter you should be able to:</p>
     <ul>{% for o in c.objectives %}<li>{{ o }}</li>{% endfor %}</ul>
     {% if c.reads %}
-    <h3 class="mono small">READ ALONGSIDE</h3>
+    <h3>Read alongside</h3>
     <ul class="small">{% for r in c.reads %}<li><a href="{{ root }}{{ r.url }}">{{ r.title }}</a></li>{% endfor %}</ul>
     {% endif %}
   </section>
@@ -30,13 +30,13 @@
   <div class="prose">{{ c.body_html|replace("__ROOT__", root)|safe }}</div>
 
   <section class="quiz" id="quiz" aria-labelledby="quiz-h">
-    <h2 class="mono" id="quiz-h">// QUIZ</h2>
+    <h2 id="quiz-h">Quiz</h2>
     <p class="small screen-only">Pick one answer for each question, then check. You need {{ pass_pct }}% to pass. Every answer comes with an explanation.</p>
     <form id="quiz-form">
     {% for q in c.quiz %}
       {% set qi = loop.index0 %}
       <fieldset class="q" data-q="{{ qi }}" data-answer="{{ q.answer }}">
-        <legend><span class="mono dim">Q{{ loop.index }}.</span> {{ q.q }}</legend>
+        <legend><span class="mono dim small">Q{{ loop.index }}</span> {{ q.q }}</legend>
         {% for ch in q.choices %}
         <label class="choice"><input type="radio" name="q{{ qi }}" value="{{ loop.index0 }}"> <span><span class="print-only">{{ "ABCDEFG"[loop.index0] }}. </span>{{ ch }}</span></label>
         {% endfor %}
@@ -52,14 +52,14 @@
   </section>
 
   <section class="scenarios" aria-labelledby="scen-h">
-    <h2 class="mono" id="scen-h">// SCENARIO PROBLEMS</h2>
+    <h2 id="scen-h">Scenario problems</h2>
     <p class="small screen-only">Write your own plan first. Then reveal the model answer, compare, and tick each point your plan covered. Your writing stays on this device.</p>
     {% for s in c.scenarios %}
     {% set si = loop.index0 %}
     <div class="panel scenario" data-s="{{ si }}" data-points="{{ s.points|length }}">
-      <h3 class="mono"><span class="amber">S{{ loop.index }}</span> · {{ s.title }}</h3>
+      <h3><span class="scen-num">S{{ loop.index }}</span>{{ s.title }}</h3>
       <div class="scen-setup">{{ s.setup|replace("__ROOT__", root)|safe }}</div>
-      <div class="scen-ask"><strong class="mono small amber">YOUR TASK</strong>{{ s.ask|replace("__ROOT__", root)|safe }}</div>
+      <div class="scen-ask"><strong class="label">Your task</strong>{{ s.ask|replace("__ROOT__", root)|safe }}</div>
       <label class="screen-only scen-label" for="s{{ si }}-ans">Your answer</label>
       <textarea class="scen-answer screen-only" id="s{{ si }}-ans" rows="6" placeholder="Write your plan, step by step. Be specific: who, what, in what order, and why."></textarea>
       <div class="print-only answer-lines" aria-hidden="true"></div>
@@ -68,9 +68,9 @@
         <button type="button" class="btn" data-copy title="Copies the problem, your answer and the grading points so you can paste them into an AI chat while online">Copy for AI coach</button>
       </div>
       <div class="model course-answer" hidden>
-        <h4 class="mono green">MODEL ANSWER</h4>
+        <h4 class="green">Model answer</h4>
         {{ s.model|replace("__ROOT__", root)|safe }}
-        <h4 class="mono amber">SELF-GRADE: DID YOUR PLAN…</h4>
+        <h4 class="amber">Self-grade: did your plan…</h4>
         <ul class="rubric">
         {% for p in s.points %}
           <li><label><input type="checkbox" data-point="{{ loop.index0 }}"> <span>{{ p }}</span></label></li>
@@ -85,7 +85,7 @@
 
   {% if c.drills_html %}
   <section class="drills" aria-labelledby="drill-h">
-    <h2 class="mono" id="drill-h">// FIELD DRILLS</h2>
+    <h2 id="drill-h">Field drills</h2>
     <p class="small">Do these for real. Tick each one when you have done it at least once.</p>
     <ul class="rubric">
     {% for d in c.drills_html %}
@@ -108,7 +108,7 @@
   {% endif %}
 
   <section class="sources">
-    <h2 class="mono">// SOURCES AND FURTHER READING</h2>
+    <h2>Sources and further reading</h2>
     <ul>
     {% for s in c.sources %}
       <li>{% if s.url %}<a href="{{ s.url }}" rel="noopener">{{ s.name }}</a><span class="print-only url"> {{ s.url }}</span>{% else %}{{ s.name }}{% endif %} <span class="dim">({{ s.license }})</span></li>

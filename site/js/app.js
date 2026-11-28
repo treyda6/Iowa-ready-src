@@ -12,7 +12,6 @@
   function label() {
     if (!toggle) return;
     var light = document.documentElement.dataset.theme === "light";
-    toggle.textContent = light ? "DARK" : "LIGHT";
     toggle.setAttribute("aria-label", light ? "Switch to dark mode" : "Switch to light mode");
   }
   if (toggle) toggle.addEventListener("click", function () {
@@ -28,7 +27,7 @@
   function showNet() {
     if (!net) return;
     var on = navigator.onLine;
-    net.textContent = on ? "● ONLINE" : "● OFFLINE";
+    net.textContent = on ? "ONLINE" : "OFFLINE";
     net.classList.toggle("off", !on);
   }
   window.addEventListener("online", showNet);
