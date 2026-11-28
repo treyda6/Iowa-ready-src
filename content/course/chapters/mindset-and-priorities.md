@@ -136,10 +136,9 @@ sources:
     url: https://www.ready.gov/plan
     license: Public domain (US government)
   - name: "US Army FM 21-76, Survival (1992), chapter 2: Psychology of survival"
-    url: https://archive.org/details/FM21-76SurvivalManual
     license: Public domain (US government)
   - name: "National Weather Service: Winter driving safety"
-    url: https://www.weather.gov/safety/winter-travel
+    url: https://www.weather.gov/safety/winter
     license: Public domain (US government)
 reviewed: 2026-11-28
 ---
