@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Free library · {{ app_name }}{% endblock %}
+{% block description %}Where to get free offline copies of Wikipedia, medical wikis, repair guides, books, maps and public domain survival manuals.{% endblock %}
+{% block main %}
+<h1>Free library</h1>
+<p class="lead">Paid survival drives bundle content that is almost all free to download. Here is where each piece comes from, so you can build the same library yourself.</p>
+
+<section class="panel">
+  <h2>1. Core manuals, inside this app</h2>
+  <p>{{ library.shelf|map(attribute="items")|map("length")|sum }} public domain manuals on survival, medicine, water, food and navigation. Open <a href="{{ root }}manuals/">Manuals</a> and tap <strong>Save offline</strong> on the ones you want. They stay on this phone and are searchable with no signal.</p>
+</section>
+
+<section class="prose">
+  <h2>2. Free PDFs to save yourself</h2>
+  <p>These sites do not let the app download for you. Open the link on Wi-Fi, save the PDF, then use <a href="{{ root }}manuals/">Manuals</a> &rarr; <em>Already have the file?</em> to keep it in the app.</p>
+  <ul>
+  {% for l in library.links %}
+    <li><a href="{{ l.url }}" rel="noopener" target="_blank">{{ l.title }}</a>. {{ l.about }} <span class="dim">({{ l.license }})</span></li>
+  {% endfor %}
+  </ul>
+
+  <h2>3. Big offline archives (Kiwix)</h2>
+  <p>Wikipedia, medical wikis, repair guides and Q&amp;A sites come as single ZIM files that open in <strong>Kiwix</strong>, a free reader for phones, tablets and computers. They are far too big for this app, so download them straight to your device or a USB drive.</p>
+  <ol>
+    <li>Install Kiwix from the <a href="{{ library.kiwix.apps }}" rel="noopener" target="_blank">Kiwix apps page</a> (Android, iPhone, Windows, Mac, Linux), or use <a href="{{ library.kiwix.browser }}" rel="noopener" target="_blank">Kiwix in the browser</a>.</li>
+    <li>In the app's library, search for the file name below and download it on Wi-Fi. You can also browse the <a href="{{ library.kiwix.library }}" rel="noopener" target="_blank">Kiwix library</a> or the <a href="{{ library.kiwix.files }}" rel="noopener" target="_blank">raw file list</a>.</li>
+    <li>Check the size first. Sizes below are rough and change with each release; the Kiwix library shows the exact one. A phone can usually hold the small ones; Wikipedia with pictures needs a 256 GB card or a drive.</li>
+  </ol>
+</section>
+
+{% for g in library.archives %}
+<h3 class="section-title">{{ g.module }}</h3>
+<ul class="list">
+  {% for a in g["items"] %}
+  <li class="man-row"><div class="man-row-main"><a href="{{ library.kiwix.library }}#lang=eng&amp;q={{ a.q|urlencode }}" target="_blank" rel="noopener"><strong>{{ a.name }}</strong>
+    <span class="dim block mono small">{{ a.file }} · <span class="lib-size">{{ a.size|upper }}</span></span>
+    {% if a.note %}<span class="dim block small">{{ a.note }}</span>{% endif %}</a></div></li>
+  {% endfor %}
+</ul>
+{% endfor %}
+
+<section class="prose">
+  <h2>4. Maps, radio and more</h2>
+  <ul>
+  {% for o in library.others %}
+    <li><strong>{{ o.name }}:</strong> {{ o.what }} <a href="{{ o.url }}" rel="noopener" target="_blank">{{ o.url|replace("https://", "")|trim("/") }}</a></li>
+  {% endfor %}
+    <li><strong>Iowa map:</strong> this app's <a href="{{ root }}map/">offline map</a> already covers the state.</li>
+  </ul>
+
+  <h2>Not free</h2>
+  <ul>
+  {% for n in library.not_free %}
+    <li><strong>{{ n.name }}:</strong> {{ n.instead }}</li>
+  {% endfor %}
+  </ul>
+
+  <h2>Shopping list</h2>
+  <p>A good free library for one household, smallest first: WikiMed, iFixit, the Stack Exchange sets you care about and Wikipedia without pictures, about 60 GB in all. Add Wikipedia with pictures and Project Gutenberg if you have a 256 GB or larger drive. Keep a second copy on a USB drive in your go bag.</p>
+</section>
+{% endblock %}

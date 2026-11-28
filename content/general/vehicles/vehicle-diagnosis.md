@@ -8,7 +8,7 @@ tags: [vehicle, diagnosis, no start, troubleshooting, warning lights, smoke, flu
 level: advanced
 sources:
   - name: "EPA: On-Board Diagnostics (OBD)"
-    url: https://www.epa.gov/state-and-local-transportation/vehicle-emissions-board-diagnostics-obd
+    url: https://19january2021snapshot.epa.gov/state-and-local-transportation/vehicle-emissions-board-diagnostics-obd_.html
     license: Public domain (US government)
   - name: "NHTSA: Tires"
     url: https://www.nhtsa.gov/equipment/tires

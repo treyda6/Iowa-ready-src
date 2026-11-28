@@ -14,6 +14,24 @@
 <ul class="list" id="man-results"></ul>
 <p class="small" id="man-web" hidden></p>
 
+<h2 class="section-title">Core survival library</h2>
+<p class="small">Free public domain manuals, picked to cover survival, medicine, water, food and navigation. Tap to keep any of them on this device. For Wikipedia, medical wikis, repair guides and other big archives, see the <a href="{{ root }}library/">free library guide</a>.</p>
+{% for g in shelf %}
+<details class="panel core-group"{% if loop.first %} open{% endif %}>
+  <summary><strong>{{ g.group }}</strong> <span class="dim mono small">{{ g["items"]|length }}</span></summary>
+  <ul class="list" id="man-core-{{ loop.index0 }}">
+  {% for m in g["items"] %}
+    <li class="man-row"><div class="man-row-main"><strong>{{ m.title }}</strong>
+      <span class="dim block small">{{ m.about }}</span>
+      <span class="dim block mono small">INTERNET ARCHIVE{% if m.size %} · {{ m.size }}{% endif %} · PUBLIC DOMAIN</span>
+      <a class="small" href="https://archive.org/details/{{ m.ia }}" target="_blank" rel="noopener">View at source</a>
+      <span class="mono small block" data-core-msg></span></div>
+      <button type="button" class="btn small" data-core data-ia="{{ m.ia }}" data-file="{{ m.file or '' }}" data-title="{{ m.title }}"><svg class="ico" aria-hidden="true"><use href="{{ root }}icons/sprite.svg#i-download"/></svg>Save offline</button></li>
+  {% endfor %}
+  </ul>
+</details>
+{% endfor %}
+
 <h2 class="section-title">Saved on this device</h2>
 <div class="searchbar">
   <label class="sr" for="man-filter">Search saved manuals</label>
