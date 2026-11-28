@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Training course · {{ app_name }}{% endblock %}
+{% block description %}A deep survival and preparedness course with quizzes and scenario problems. Works offline.{% endblock %}
+{% block main %}
+<nav class="crumbs mono" aria-label="Breadcrumb"><a href="{{ root }}">HOME</a> / <span>TRAINING COURSE</span></nav>
+<h1>Training course</h1>
+<div class="prose">{{ intro_html|replace("__ROOT__", root)|safe }}</div>
+
+<section class="panel course-rank" aria-label="Your progress">
+  <div class="score">
+    <div class="score-num mono"><span id="c-pct">0</span>%</div>
+    <div class="score-side">
+      <div class="mono small dim">RANK</div>
+      <div class="mono score-label green" id="c-rank">UNRANKED</div>
+      <div class="bar"><span id="c-bar"></span></div>
+      <div class="small dim mono" id="c-count">0 OF {{ built }} CHAPTERS COMPLETE</div>
+    </div>
+  </div>
+  <p class="small dim">A chapter is complete when you score {{ pass_pct }}% or better on its quiz and self-grade every scenario. Finish every chapter in a level to earn its rank.</p>
+  <p class="small" id="c-next" hidden></p>
+</section>
+
+{% for lv in levels %}
+<section class="course-level" data-level="{{ lv.id }}" data-rank="{{ lv.rank }}">
+  <h2 class="section-title mono">// LEVEL {{ lv.id }} · {{ lv.name|upper }} <span class="dim">· RANK {{ lv.rank }}</span></h2>
+  <p class="small">{{ lv.blurb }} <span class="mono dim" data-level-count="{{ lv.id }}"></span></p>
+  <ol class="list course-list">
+  {% for ch in lv["items"] %}
+    <li id="ch-{{ ch.slug }}">
+    {% if ch.built %}
+      <a href="{{ root }}{{ ch.url }}" data-chapter="{{ ch.slug }}" data-level="{{ lv.id }}" data-scen-count="{{ ch.scen_count }}">
+        <span class="ch-state mono" aria-hidden="true">○</span>
+        <span class="ch-main"><strong>{{ lv.id }}.{{ loop.index }} {{ ch.title }}</strong>
+        <span class="dim block">{{ ch.summary }}</span>
+        <span class="mono small dim ch-meta">{{ ch.minutes }} MIN<span class="ch-score"></span></span></span>
+      </a>
+    {% else %}
+      <div class="ch-planned"><span class="ch-state mono dim" aria-hidden="true">·</span>
+        <span class="ch-main"><strong class="dim">{{ lv.id }}.{{ loop.index }} {{ ch.title }}</strong>
+        <span class="dim block">{{ ch.summary }}</span>
+        <span class="mono small amber">IN DEVELOPMENT</span></span></div>
+    {% endif %}
+    </li>
+  {% endfor %}
+  </ol>
+</section>
+{% endfor %}
+<p class="small dim mono">{{ built }} OF {{ planned }} CHAPTERS PUBLISHED</p>
+{% endblock %}
+{% block scripts %}
+<script src="{{ root }}js/store.js" defer></script>
+<script src="{{ root }}js/course.js" defer></script>
+{% endblock %}
