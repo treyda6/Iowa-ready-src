@@ -2,7 +2,7 @@
 - group: Water
   items:
     - {id: water-14d, text: "At least 14 gallons of water stored per person (2 weeks)", link: "topic:water-storage"}
-    - {id: water-treat, text: "Unscented bleach bought within the last year, and you know the dose", link: "topic:disinfect-water-bleach"}
+    - {id: water-treat, text: "Unscented bleach bought within the last year (or sealed calcium hypochlorite for long-term storage), and you know the dose", link: "topic:disinfect-water-bleach"}
 - group: Food
   items:
     - {id: food-14d, text: "Two weeks of food that needs no cooking or refrigeration", link: "topic:food-storage"}

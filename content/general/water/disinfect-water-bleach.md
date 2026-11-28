@@ -3,8 +3,8 @@ title: Disinfecting water with bleach
 slug: disinfect-water-bleach
 area: water
 state: general
-summary: Plain, unscented household bleach makes clear water safe to drink in 30 minutes when you cannot boil it.
-tags: [water, purification, bleach, chlorine, disinfection]
+summary: Plain, unscented household bleach, or dry pool shock (calcium hypochlorite) that keeps for years, makes clear water safe to drink in 30 minutes when you cannot boil it.
+tags: [water, purification, bleach, chlorine, disinfection, calcium hypochlorite, pool shock]
 essential: true
 level: basic
 sources:
@@ -14,7 +14,7 @@ sources:
   - name: "EPA: Emergency Disinfection of Drinking Water"
     url: https://www.epa.gov/ground-water-and-drinking-water/emergency-disinfection-drinking-water
     license: Public domain (US government)
-reviewed: 2026-11-27
+reviewed: 2026-11-28
 ---
 
 Bleach kills most bacteria and viruses. It is weaker against some parasites (Cryptosporidium), so boiling is better when you can. Like boiling, it does not remove chemicals, fuel or nitrate.
@@ -49,3 +49,44 @@ Bleach loses strength over time, especially once opened or stored warm. Replace 
 :::
 
 If the taste is too strong, let the treated water stand open for a few hours or pour it between two clean containers.
+
+## Dry bleach (calcium hypochlorite) for long-term storage
+
+Liquid bleach is a poor thing to stockpile because it weakens within months. **Dry bleach**, sold as granular **calcium hypochlorite** or "pool shock", keeps far longer: sealed, cool and dry, it loses only a small amount of strength a year and stays useful for many years. One pound can treat thousands of gallons of water. You do not add the granules straight to drinking water. You first make a strong **stock solution**, then dose water with that.
+
+### What to buy
+
+- Look for **calcium hypochlorite** as the **only active ingredient**, about **65% to 78% available chlorine**. Granules are easiest to measure.
+- Avoid any product that lists clarifiers, algaecides, fungicides, "stabilizer", cyanuric acid, dichlor or trichlor ("dichloro-s-triazinetrione", "trichloro-s-triazinetrione"), or says "multi-purpose" or "3-in-1".
+- Do not use pool **tablets or sticks** for drinking water. Most are trichlor with stabilizer, a different chemical.
+- Buy small sealed bags (1 pound) rather than one big tub. Each opened bag picks up moisture.
+
+### Make the stock solution (EPA method)
+
+1. Dissolve **1 heaping teaspoon (about 1/4 ounce)** of granules in **2 gallons** of clean water. This makes a solution of about 500 mg/L chlorine, much weaker than household bleach, so it is dosed by the spoonful rather than the drop.
+2. Let the undissolved grit settle, then use the clear liquid on top.
+3. Store it in a labeled plastic or glass jug with a lid. **Not metal**: it corrodes.
+4. The stock solution weakens like liquid bleach. Mix a fresh batch when you need it, and do not keep it more than a few weeks.
+
+### Dose your water
+
+Add **1 part stock solution to 100 parts water**, stir, and wait **30 minutes**. Then smell for chlorine as with liquid bleach.
+
+| Water to treat | Stock solution to add |
+| --- | --- |
+| 1 gallon | 2 1/2 tablespoons (about 1 1/4 fluid ounces) |
+| 5 gallons | 3/4 cup plus 1 tablespoon (about 6 1/2 fluid ounces) |
+| 12 1/2 gallons | 1 pint |
+| 25 gallons | 1 quart |
+
+Double the dose for cloudy, colored or very cold water, just as with liquid bleach.
+
+:::danger
+Calcium hypochlorite is a strong **oxidizer** and a fire hazard. Contaminated or damp granules can heat up and ignite on their own.
+
+- Keep it **dry** in its sealed original container, inside a second sealed plastic container, in a cool place.
+- Store it **away from fuel, oil, paint, solvents, fertilizer, brake fluid, sawdust, rags and other organic material**. Never in a garage next to gas cans.
+- **Never mix it with acids** (muriatic acid, vinegar, toilet bowl cleaner), **ammonia**, other pool chemicals or liquid bleach. Mixing releases toxic chlorine gas or can start a fire.
+- Use a clean, dry spoon kept only for it, and add granules **to water**, never water to granules.
+- Keep it away from children and pets, and wear eye protection when handling it. The dust burns eyes and lungs.
+:::

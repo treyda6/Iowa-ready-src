@@ -162,6 +162,8 @@ Your house already holds water. A water heater tank has 30 to 80 gallons. Pipes 
 
 For the best result with doubtful surface water: **let it settle, filter it, then boil or bleach it.**
 
+For long-term storage, liquid bleach is a weak link because it loses strength within a year. Dry bleach (granular calcium hypochlorite, sold as pool shock) keeps for years. You mix it into a stock solution first and dose water with that. It is a fire hazard if stored near fuel or allowed to get damp. See [Disinfecting water with bleach](topic:disinfect-water-bleach) for the recipe, what to buy and how to store it.
+
 ## When water cannot be made safe
 
 Boiling and bleach kill living things. They do nothing for:
