@@ -9,6 +9,7 @@
   <a role="tab" href="#gobag" data-tab="gobag">Go-bag</a>
   <a role="tab" href="#pantry" data-tab="pantry">Pantry</a>
   <a role="tab" href="#plan" data-tab="plan">Family plan</a>
+  <a role="tab" href="#fuel" data-tab="fuel">Fuel</a>
   <a role="tab" href="#backup" data-tab="backup">Backup</a>
 </nav>
 
@@ -109,6 +110,42 @@
   </form>
   <p class="mono small dim" id="plan-saved" role="status" aria-live="polite"></p>
   <button type="button" class="btn btn-primary" id="plan-print"><svg class="ico" aria-hidden="true"><use href="{{ root }}icons/sprite.svg#i-print"/></svg>Print the family plan</button>
+</section>
+
+<!-- Fuel and range -->
+<section class="tool" id="tab-fuel" role="tabpanel" aria-label="Fuel and range calculator" hidden>
+  <p class="small">How far your fuel will take you, and whether it covers a trip with a safety reserve. Use your car's real mileage from a fill-up, not the sticker. See <a href="{{ root }}t/fuel-transfer-range/">Moving fuel and stretching your range</a>.</p>
+  <form id="fuel-form" autocomplete="off">
+    <fieldset class="panel">
+      <legend>VEHICLE</legend>
+      <label>Real highway miles per gallon <input name="mpg" type="number" min="1" max="150" step="0.1" inputmode="decimal" placeholder="e.g. 24"></label>
+      <label>Tank size (gallons) <input name="tank" type="number" min="1" max="200" step="0.1" inputmode="decimal" placeholder="e.g. 15"></label>
+      <label>Fuel in the tank now
+        <select name="level"><option value="1">Full</option><option value="0.75">Three quarters</option><option value="0.5" selected>Half</option><option value="0.25">Quarter</option><option value="0.1">Near empty</option></select>
+      </label>
+      <label>Extra fuel in cans you'd bring (gallons) <input name="cans" type="number" min="0" max="500" step="0.5" inputmode="decimal" placeholder="0"></label>
+      <label>Conditions
+        <select name="cond">
+          <option value="1">Normal</option>
+          <option value="0.85">Loaded, winter, or headwind (about 15% worse)</option>
+          <option value="0.7">Towing, roof load, or snow and detours (about 30% worse)</option>
+          <option value="1.15">Gentle driving at 55 mph or less (about 15% better)</option>
+        </select>
+      </label>
+    </fieldset>
+    <fieldset class="panel">
+      <legend>TRIP</legend>
+      <label>Distance to your destination (miles, by road) <input name="trip" type="number" min="0" max="5000" step="1" inputmode="numeric" placeholder="e.g. 120"></label>
+      <label>Reserve to keep on arrival (miles) <input name="reserve" type="number" min="0" max="500" step="5" inputmode="numeric" value="50"></label>
+    </fieldset>
+    <fieldset class="panel">
+      <legend>STRANDED OR SHELTERING IN THE CAR</legend>
+      <label>Engine running for heat (minutes per hour) <input name="idleMin" type="number" min="0" max="60" step="1" inputmode="numeric" value="10"></label>
+      <label>Idle burn (gallons per hour; about 0.3 for a car, 0.5+ for a truck) <input name="idleGph" type="number" min="0.05" max="3" step="0.05" inputmode="decimal" value="0.3"></label>
+    </fieldset>
+  </form>
+  <dl class="stats mono" id="fuel-stats"></dl>
+  <p class="small" id="fuel-verdict" role="status" aria-live="polite"></p>
 </section>
 
 <!-- Backup -->
