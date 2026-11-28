@@ -18,6 +18,8 @@
     var next = document.documentElement.dataset.theme === "light" ? "dark" : "light";
     document.documentElement.dataset.theme = next;
     store.set("ir-theme", next);
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.content = next === "light" ? "#f7f4ef" : "#131211";
     label();
   });
   label();
