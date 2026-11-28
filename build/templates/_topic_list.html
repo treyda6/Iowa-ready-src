@@ -3,7 +3,7 @@
   <li><a href="{{ root }}{{ t.url }}">
     <strong>{{ t.title }}</strong>
     {% if t.state != "general" %}<span class="tag">{{ t.state|upper }}</span>{% endif %}
-    {% if t.essential %}<span class="tag tag-amber">ESSENTIAL</span>{% endif %}
+    {% if t.essential %}<span class="tag tag-amber">Essential</span>{% endif %}
     <span class="dim block">{{ t.summary }}</span>
   </a></li>
 {% else %}

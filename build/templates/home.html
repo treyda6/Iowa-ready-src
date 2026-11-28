@@ -1,36 +1,42 @@
 {% extends "base.html" %}
 {% block main %}
-<section class="hero panel">
-  <p class="mono kicker">// FIELD GUIDE · OFFLINE FIRST</p>
+<section class="hero">
+  <p class="kicker">Field guide · Works offline</p>
   <h1>Be ready when the grid is down.</h1>
-  <p>Plain-English survival and preparedness guides for Iowa that keep working with no signal. Save everything to this phone before you need it.</p>
+  <p class="lead">Plain-English survival and preparedness guides for Iowa that keep working with no signal. Save everything to this phone before you need it.</p>
   <form class="searchbar" action="{{ root }}search/" method="get" role="search">
     <label class="sr" for="home-q">Search all topics</label>
-    <input id="home-q" name="q" type="search" placeholder="Search: water, tornado, CO…" autocomplete="off">
+    <span class="search-field"><svg class="ico" aria-hidden="true"><use href="{{ root }}icons/sprite.svg#i-search"/></svg><input id="home-q" name="q" type="search" placeholder="Water, tornado, CO…" autocomplete="off"></span>
     <button type="submit">Search</button>
   </form>
   <div class="readouts">
-    <a class="readout" href="{{ root }}offline/"><span class="mono dim">OFFLINE PACK</span><strong class="mono" id="pack-status">CHECKING…</strong></a>
-    <a class="readout" href="{{ root }}status/"><span class="mono dim">THREAT LEVEL</span><strong class="mono dim" id="level-status">NOT SET</strong></a>
-    <a class="readout" href="{{ root }}tools/#pantry"><span class="mono dim">EXPIRING ≤30 DAYS</span><strong class="mono green" id="exp-status">0</strong></a>
+    <a class="readout" href="{{ root }}offline/"><span>OFFLINE PACK</span><strong class="mono" id="pack-status">CHECKING…</strong></a>
+    <a class="readout" href="{{ root }}status/"><span>THREAT LEVEL</span><strong class="mono dim" id="level-status">NOT SET</strong></a>
+    <a class="readout" href="{{ root }}tools/#pantry"><span>EXPIRING ≤30D</span><strong class="mono green" id="exp-status">0</strong></a>
   </div>
 </section>
 
-<h2 class="section-title mono">// AREAS</h2>
+<h2 class="section-title">Areas</h2>
 <ul class="grid">
 {% for a in areas %}
+  {% set n = by_area[a.id]|length %}
   <li><a class="card" href="{{ root }}a/{{ a.id }}/">
-    <span class="card-icon" aria-hidden="true">{{ a.icon }}</span>
+    <span class="card-icon" aria-hidden="true"><svg class="ico"><use href="{{ root }}icons/sprite.svg#i-{{ a.id }}"/></svg></span>
     <span class="card-title">{{ a.name }}</span>
-    <span class="card-meta mono">{{ by_area[a.id]|length }} TOPIC{{ "" if by_area[a.id]|length == 1 else "S" }}</span>
+    <span class="card-meta{% if n == 0 %} zero{% endif %}">{{ n }}</span>
+    <span class="sr">topic{{ "" if n == 1 else "s" }}</span>
   </a></li>
 {% endfor %}
 </ul>
 
-<h2 class="section-title mono">// STATE PACKS</h2>
-<ul class="list">
+<h2 class="section-title">State packs</h2>
+<ul class="grid">
 {% for code, s in states.items() %}
-  <li><a href="{{ root }}states/{{ code }}/"><strong>{{ s.name }}</strong> <span class="dim">· {{ state_topics[code]|length }} topics · {{ s.blurb }}</span></a></li>
+  <li><a class="card" href="{{ root }}states/{{ code }}/">
+    <span class="card-icon" aria-hidden="true"><svg class="ico"><use href="{{ root }}icons/sprite.svg#i-state"/></svg></span>
+    <span class="card-title">{{ s.name }}<span class="dim block small">{{ s.blurb }}</span></span>
+    <span class="card-meta">{{ state_topics[code]|length }}</span>
+  </a></li>
 {% endfor %}
 </ul>
 {% endblock %}

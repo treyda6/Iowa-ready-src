@@ -2,7 +2,7 @@
 {% block title %}Personal tools · {{ app_name }}{% endblock %}
 {% block main %}
 <h1>Personal tools</h1>
-<p class="lead small">Everything you enter here is saved <strong>only on this device</strong>. It is never sent anywhere. Use an encrypted backup to move it to another phone.</p>
+<p class="lead">Everything you enter here is saved <strong>only on this device</strong>. It is never sent anywhere. Use an encrypted backup to move it to another phone.</p>
 
 <nav class="tool-tabs" role="tablist" aria-label="Tools">
   <a role="tab" href="#ready" data-tab="ready">Checklist</a>
@@ -26,7 +26,7 @@
   </div>
   {% for g in readiness %}
   <div class="phase">
-    <h2 class="mono phase-before">{{ g.group|upper }}</h2>
+    <h2 class="phase-before">{{ g.group }}</h2>
     <ul>
     {% for it in g["items"] %}
       <li><label><input type="checkbox" data-ready="{{ it.id }}"> <span>{{ it.text }}{% if it.url %} <a href="{{ root }}{{ it.url }}" class="small">How</a>{% endif %}</span></label></li>
@@ -75,61 +75,61 @@
   <p class="small">Fill this in together, then print a copy for each person and keep one in every go-bag. See <a href="{{ root }}t/signal-plan/">Making a family signal plan</a>.</p>
   <form id="plan-form" autocomplete="off">
     <fieldset class="panel">
-      <legend class="mono">HOUSEHOLD</legend>
+      <legend>HOUSEHOLD</legend>
       <div id="members"></div>
-      <button type="button" class="btn" id="add-member">+ Add a person</button>
+      <button type="button" class="btn" id="add-member"><svg class="ico" aria-hidden="true"><use href="{{ root }}icons/sprite.svg#i-plus"/></svg>Add a person</button>
     </fieldset>
     <fieldset class="panel">
-      <legend class="mono">OUT-OF-AREA CONTACT</legend>
+      <legend>OUT-OF-AREA CONTACT</legend>
       <label>Name <input name="contact_name"></label>
       <label>Phone <input name="contact_phone" type="tel"></label>
     </fieldset>
     <fieldset class="panel">
-      <legend class="mono">MEETING PLACES</legend>
+      <legend>MEETING PLACES</legend>
       <label>Right outside home <input name="meet_home" placeholder="e.g. the mailbox"></label>
       <label>In the neighborhood <input name="meet_near" placeholder="e.g. the church on 5th St"></label>
       <label>Out of town <input name="meet_far" placeholder="e.g. Grandma's house, Ames"></label>
     </fieldset>
     <fieldset class="panel">
-      <legend class="mono">RADIO AND CHECK-INS</legend>
+      <legend>RADIO AND CHECK-INS</legend>
       <label>Primary channel <input name="radio_primary" placeholder="e.g. GMRS 18, code 12"></label>
       <label>Backup channel <input name="radio_backup" placeholder="e.g. FRS 3, code 12"></label>
       <label>Check-in times <input name="radio_times" placeholder="e.g. 5 min before and after each hour"></label>
     </fieldset>
     <fieldset class="panel">
-      <legend class="mono">IMPORTANT DOCUMENTS</legend>
+      <legend>IMPORTANT DOCUMENTS</legend>
       <p class="small dim">Tick what you have copies of, and note where they are.</p>
       <div id="docs"></div>
     </fieldset>
     <fieldset class="panel">
-      <legend class="mono">NOTES</legend>
+      <legend>NOTES</legend>
       <label class="sr" for="plan-notes">Notes</label>
       <textarea id="plan-notes" name="notes" rows="4" placeholder="Pets, utility shut-offs, school plans, anything else"></textarea>
     </fieldset>
   </form>
   <p class="mono small dim" id="plan-saved" role="status" aria-live="polite"></p>
-  <button type="button" class="btn btn-primary" id="plan-print">⎙ Print the family plan</button>
+  <button type="button" class="btn btn-primary" id="plan-print"><svg class="ico" aria-hidden="true"><use href="{{ root }}icons/sprite.svg#i-print"/></svg>Print the family plan</button>
 </section>
 
 <!-- Backup -->
 <section class="tool" id="tab-backup" role="tabpanel" aria-label="Backup" hidden>
   <div class="panel">
-    <h2 class="mono">EXPORT ENCRYPTED BACKUP</h2>
+    <h2>Export encrypted backup</h2>
     <p class="small">Saves everything on this page, plus your checklist ticks, to one file locked with a passphrase. Without the passphrase nobody can read it, including you, so write it down somewhere safe.</p>
     <label>Passphrase (at least 10 characters) <input type="password" id="bk-pass1" autocomplete="new-password" minlength="10"></label>
     <label>Type it again <input type="password" id="bk-pass2" autocomplete="new-password" minlength="10"></label>
-    <button type="button" class="btn btn-primary" id="bk-export">⤓ Download backup file</button>
+    <button type="button" class="btn btn-primary" id="bk-export"><svg class="ico" aria-hidden="true"><use href="{{ root }}icons/sprite.svg#i-download"/></svg>Download backup file</button>
   </div>
   <div class="panel">
-    <h2 class="mono">RESTORE FROM BACKUP</h2>
+    <h2>Restore from backup</h2>
     <p class="small">Replaces the personal data on this device with the backup.</p>
     <label>Backup file <input type="file" id="bk-file" accept=".irb,application/json"></label>
     <label>Passphrase <input type="password" id="bk-pass3" autocomplete="current-password"></label>
-    <button type="button" class="btn" id="bk-import">⤒ Restore</button>
+    <button type="button" class="btn" id="bk-import"><svg class="ico" aria-hidden="true"><use href="{{ root }}icons/sprite.svg#i-upload"/></svg>Restore</button>
   </div>
   <p class="mono" id="bk-msg" role="status" aria-live="polite"></p>
   <div class="panel danger-zone">
-    <h2 class="mono">ERASE</h2>
+    <h2>Erase</h2>
     <p class="small">Deletes all personal data from this device. Make a backup first if you want to keep it.</p>
     <button type="button" class="btn" id="bk-erase">Erase all personal data</button>
   </div>

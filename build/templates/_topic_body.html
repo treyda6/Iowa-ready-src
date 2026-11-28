@@ -2,15 +2,15 @@
   <header class="topic-head">
     <h1>{{ t.title }}</h1>
     <p class="lead">{{ t.summary }}</p>
-    <p class="meta mono dim">
-      {{ area.name|upper }}{% if t.state != "general" %} · {{ t.state|upper }}{% endif %} · {{ t.level|upper }} · REVIEWED {{ t.reviewed }}{% if t.essential %} · <span class="amber">ESSENTIAL</span>{% endif %}
+    <p class="meta">
+      {% if t.essential %}<span class="tag tag-amber">Essential</span>{% endif %}{% if t.state != "general" %}<span class="tag">{{ t.state|upper }}</span>{% endif %}<span class="tag">{{ t.level }}</span><span>Reviewed {{ t.reviewed }}</span>
     </p>
   </header>
   {% if t.checklist %}
   <section class="checklist" aria-label="Checklist">
     {% for phase in ["before", "during", "after"] if t.checklist[phase] %}
     <div class="phase">
-      <h2 class="mono phase-{{ phase }}">{{ phase|upper }}</h2>
+      <h2 class="phase-{{ phase }}">{{ phase }}</h2>
       <ul>
       {% for item in t.checklist[phase] %}
         <li><label><input type="checkbox" data-check="{{ phase }}-{{ loop.index }}"> <span>{{ item }}</span></label></li>
@@ -28,7 +28,7 @@
   </section>
   {% endif %}
   <section class="sources">
-    <h2 class="mono">// SOURCES</h2>
+    <h2>Sources</h2>
     <ul>
     {% for s in t.sources %}
       <li>{% if s.url %}<a href="{{ s.url }}" rel="noopener">{{ s.name }}</a><span class="print-only url"> {{ s.url }}</span>{% else %}{{ s.name }}{% endif %} <span class="dim">({{ s.license }})</span></li>

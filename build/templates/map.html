@@ -18,11 +18,11 @@
   <div id="map" class="map" role="region" aria-label="Map of Iowa"></div>
   <div class="map-hud mono" id="map-hud" aria-live="polite">
     <span id="hud-pos">NO FIX</span>
-    <span><button type="button" class="btn btn-primary" id="locate">⌖ Locate</button>
+    <span><button type="button" class="btn btn-primary" id="locate"><svg class="ico" aria-hidden="true"><use href="{{ root }}icons/sprite.svg#i-locate"/></svg>Locate</button>
     <button type="button" class="btn" id="nearest-btn" disabled>Nearest</button></span>
   </div>
   <div class="sheet" id="sheet" hidden>
-    <div class="popover-head"><strong id="sheet-title"></strong><button type="button" class="icon-btn" id="sheet-close" aria-label="Close">✕</button></div>
+    <div class="popover-head"><strong id="sheet-title"></strong><button type="button" class="icon-btn" id="sheet-close" aria-label="Close"><svg class="ico" aria-hidden="true"><use href="{{ root }}icons/sprite.svg#i-close"/></svg></button></div>
     <div id="sheet-body"></div>
   </div>
   <p class="map-msg" id="map-msg" hidden></p>

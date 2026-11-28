@@ -4,7 +4,7 @@
 <h1>Search</h1>
 <form class="searchbar" role="search" id="search-form">
   <label class="sr" for="q">Search all topics</label>
-  <input id="q" name="q" type="search" placeholder="Try: boil, tornado, generator" autocomplete="off" autofocus>
+  <span class="search-field"><svg class="ico" aria-hidden="true"><use href="{{ root }}icons/sprite.svg#i-search"/></svg><input id="q" name="q" type="search" placeholder="Try: boil, tornado, generator" autocomplete="off" autofocus></span>
   <label class="sr" for="area-filter">Area</label>
   <select id="area-filter" name="area">
     <option value="">All areas</option>
@@ -12,7 +12,7 @@
     <option value="glossary">Glossary</option>
   </select>
 </form>
-<p class="mono dim" id="search-status" role="status" aria-live="polite">LOADING INDEX…</p>
+<p class="label" id="search-status" role="status" aria-live="polite">LOADING INDEX…</p>
 <ul class="list" id="results"></ul>
 {% endblock %}
 {% block scripts %}
