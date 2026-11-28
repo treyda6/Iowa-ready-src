@@ -9,7 +9,13 @@
   var saveTimer = null;
 
   function load() { return S.get(KEY).then(function (d) { if (d && d.ch) state = d; }).catch(function () {}); }
-  function save() { clearTimeout(saveTimer); saveTimer = setTimeout(function () { S.set(KEY, state); }, 250); }
+  // Typing is saved after a short pause; everything else is saved at once.
+  function flush() { clearTimeout(saveTimer); saveTimer = null; return S.set(KEY, state); }
+  function save(later) {
+    clearTimeout(saveTimer);
+    if (later) saveTimer = setTimeout(flush, 400); else flush();
+  }
+  window.addEventListener("pagehide", function () { if (saveTimer) flush(); });
   function rec(slug) { return state.ch[slug] || (state.ch[slug] = { quiz: null, scen: {}, drills: {} }); }
 
   function scenDone(r, n) {
@@ -169,7 +175,7 @@
         score();
       }
       if (sr.revealed) reveal();
-      ta.addEventListener("input", function () { sr.text = ta.value; save(); });
+      ta.addEventListener("input", function () { sr.text = ta.value; save(true); });
       revealBtn.addEventListener("click", function () {
         if (!ta.value.trim() && !confirm("You have not written an answer yet. You learn far more by trying first. Reveal anyway?")) return;
         sr.revealed = true; save(); reveal(); status();
