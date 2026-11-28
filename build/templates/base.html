@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{% block title %}{{ app_name }}{% endblock %}</title>
-<meta name="description" content="{% block description %}Offline survival and preparedness encyclopedia for Iowa.{% endblock %}">
+<meta name="description" content="{% block description %}Offline preparedness field guide that adapts to your state.{% endblock %}">
 <meta name="theme-color" content="#0b0d0c">
 <link rel="manifest" href="{{ root }}manifest.webmanifest">
 <link rel="icon" href="{{ root }}favicon.svg" type="image/svg+xml">
@@ -20,6 +20,7 @@
 <header class="topbar">
   <a class="brand" href="{{ root }}" aria-label="Iowa Ready home"><svg class="ico brand-mark" aria-hidden="true"><use href="{{ root }}icons/sprite.svg#i-mark"/></svg><span>IOWA<span class="brand-sub"> READY</span></span></a>
   <div class="topbar-right">
+    <a class="region-chip mono" id="region-chip" href="{{ root }}region/" aria-label="Your state (change)" title="Your state">IA</a>
     <span class="net" id="net" role="status" aria-live="polite">ONLINE</span>
     <button type="button" class="icon-btn" id="theme-toggle" aria-label="Switch light or dark mode"><svg class="ico i-sun" aria-hidden="true"><use href="{{ root }}icons/sprite.svg#i-sun"/></svg><svg class="ico i-moon" aria-hidden="true"><use href="{{ root }}icons/sprite.svg#i-moon"/></svg></button>
   </div>
@@ -46,6 +47,7 @@
   <a href="{{ root }}glossary/" class="small">Open glossary</a>
 </div>
 <div class="toast" id="update-toast" hidden><span>Update ready.</span> <button type="button" id="update-reload">Reload</button></div>
+<script src="{{ root }}js/region.js" defer></script>
 {% block scripts %}{% endblock %}
 <script src="{{ root }}js/app.js" defer></script>
 </body>

@@ -1,0 +1,264 @@
+# Regions: how the app adapts to where someone lives.
+#
+# Everyone picks a home state (stored on the device as a USPS code, see
+# site/js/region.js). Each state belongs to exactly one region below. Content
+# resolves from most to least specific:
+#
+#   state pack  content/states/<code>/   full local topics, contacts, data (Iowa today)
+#   region      this file                hazards, climate, wildlife for a group of states
+#   general     content/general/         applies anywhere
+#
+# A state with no pack still gets its region guide plus all general topics.
+# Add a state pack later and it takes over for that state automatically.
+#
+# hazards: ids from the `hazards` table at the bottom, most significant first.
+#   An optional `where` narrows a hazard to part of the region.
+# The build fails if a state is missing, listed twice, or a hazard id is unknown.
+
+states:
+  al: Alabama
+  ak: Alaska
+  az: Arizona
+  ar: Arkansas
+  ca: California
+  co: Colorado
+  ct: Connecticut
+  de: Delaware
+  dc: District of Columbia
+  fl: Florida
+  ga: Georgia
+  hi: Hawaii
+  id: Idaho
+  il: Illinois
+  in: Indiana
+  ia: Iowa
+  ks: Kansas
+  ky: Kentucky
+  la: Louisiana
+  me: Maine
+  md: Maryland
+  ma: Massachusetts
+  mi: Michigan
+  mn: Minnesota
+  ms: Mississippi
+  mo: Missouri
+  mt: Montana
+  ne: Nebraska
+  nv: Nevada
+  nh: New Hampshire
+  nj: New Jersey
+  nm: New Mexico
+  ny: New York
+  nc: North Carolina
+  nd: North Dakota
+  oh: Ohio
+  ok: Oklahoma
+  or: Oregon
+  pa: Pennsylvania
+  ri: Rhode Island
+  sc: South Carolina
+  sd: South Dakota
+  tn: Tennessee
+  tx: Texas
+  ut: Utah
+  vt: Vermont
+  va: Virginia
+  wa: Washington
+  wv: West Virginia
+  wi: Wisconsin
+  wy: Wyoming
+
+regions:
+  - id: northeast
+    name: Northeast
+    states: [ct, me, ma, nh, ri, vt, ny, nj, pa]
+    climate: Cold, snowy winters and warm, humid summers. Dense cities next to rural hill country.
+    hazards:
+      - {id: winter-storm}
+      - {id: coastal-storm, where: "Coast, from New Jersey to Maine"}
+      - {id: flood}
+      - {id: ice-storm}
+      - {id: hurricane, where: "Coast and the areas just inland"}
+      - {id: extreme-heat, where: "Cities"}
+    snakes: Timber rattlesnake (scattered, rare), copperhead (southern New England, New York, New Jersey, Pennsylvania), eastern massasauga (a few wetlands in western New York and Pennsylvania).
+    wildlife: Black bears, moose in the northern woods, and some of the highest Lyme disease tick rates in the country.
+
+  - id: mid-atlantic
+    name: Mid-Atlantic
+    states: [de, md, dc, va, wv]
+    climate: Four distinct seasons, hot humid summers, and mountains in the west that hold snow and channel floods.
+    hazards:
+      - {id: hurricane}
+      - {id: flood, where: "Mountain valleys flash flood fast"}
+      - {id: winter-storm}
+      - {id: derecho}
+      - {id: extreme-heat}
+      - {id: ice-storm}
+    snakes: Copperhead and timber rattlesnake throughout, cottonmouth only in southeastern Virginia.
+    wildlife: Black bears in the mountains, and high Lyme disease tick rates.
+
+  - id: southeast
+    name: Southeast
+    states: [nc, sc, ga, tn, ky]
+    climate: Long, hot, humid summers and short, mild winters, with occasional ice that the region is not built for.
+    hazards:
+      - {id: hurricane, where: "Carolinas and Georgia coast, and inland flooding well beyond it"}
+      - {id: tornado}
+      - {id: flood}
+      - {id: extreme-heat}
+      - {id: ice-storm}
+      - {id: earthquake, where: "Near Charleston, and western Tennessee and Kentucky near the New Madrid zone"}
+      - {id: wildfire, where: "Southern Appalachians in dry autumns"}
+    snakes: Copperhead, cottonmouth, timber (canebrake) rattlesnake and pygmy rattlesnake are widespread. Eastern diamondback rattlesnake and coral snake live in the coastal plain.
+    wildlife: Black bears, alligators in coastal Carolina and Georgia, fire ants, and ticks that carry Rocky Mountain spotted fever.
+
+  - id: gulf-coast
+    name: Gulf Coast and Florida
+    states: [fl, al, ms, la]
+    climate: Subtropical heat and humidity most of the year, with a hurricane season from June through November.
+    hazards:
+      - {id: hurricane}
+      - {id: flood, where: "Storm surge on the coast, river and rain flooding inland"}
+      - {id: extreme-heat}
+      - {id: tornado}
+      - {id: wildfire, where: "Florida in the dry spring"}
+    snakes: Eastern diamondback, timber (canebrake) and pygmy rattlesnakes, cottonmouth, copperhead (not in most of the Florida peninsula), and coral snake.
+    wildlife: Alligators in almost any fresh water, fire ants, and mosquitoes that can carry West Nile virus.
+
+  - id: midwest
+    name: Midwest
+    states: [ia, il, in, mi, mn, oh, wi, mo]
+    climate: Hot, humid summers and hard winters, flat farmland and big rivers, with weather that changes fast.
+    hazards:
+      - {id: tornado}
+      - {id: derecho}
+      - {id: flood}
+      - {id: winter-storm}
+      - {id: extreme-cold, where: "Worst in Minnesota, Wisconsin and Michigan"}
+      - {id: extreme-heat}
+      - {id: earthquake, where: "Southern Missouri, Illinois and Indiana near the New Madrid zone"}
+    snakes: Timber rattlesnake and eastern massasauga in scattered spots, copperhead in the southern states, prairie rattlesnake in far western Iowa, and cottonmouth and pygmy rattlesnake in southern Missouri and Illinois.
+    wildlife: Black bears in the northern woods, and Lyme disease ticks in the upper Midwest.
+
+  - id: great-plains
+    name: Great Plains
+    states: [nd, sd, ne, ks]
+    climate: Big temperature swings, wind, blizzards, and long distances between towns.
+    hazards:
+      - {id: tornado}
+      - {id: winter-storm, where: "Blizzards with whiteout ground blizzards long after the snow stops"}
+      - {id: extreme-cold, where: "Worst in the Dakotas"}
+      - {id: wildfire, where: "Grass fires on windy, dry days"}
+      - {id: drought}
+      - {id: flood}
+      - {id: extreme-heat}
+    snakes: Prairie rattlesnake throughout. Kansas also has copperhead, timber rattlesnake and massasauga.
+    wildlife: Bison and elk in parks. Long gaps between help on rural roads matter more than any animal.
+
+  - id: south-central
+    name: South Central
+    states: [tx, ok, ar]
+    climate: Hot summers, mild winters with rare but crippling ice, from piney woods in the east to desert in far west Texas.
+    hazards:
+      - {id: tornado}
+      - {id: extreme-heat}
+      - {id: flood, where: "Flash floods in Texas Hill Country are among the deadliest in the country"}
+      - {id: hurricane, where: "Texas coast"}
+      - {id: ice-storm}
+      - {id: wildfire}
+      - {id: drought}
+    snakes: Western diamondback and many other rattlesnakes, copperhead, cottonmouth, and Texas coral snake.
+    wildlife: Alligators in east Texas and southern Arkansas, feral hogs, fire ants, and scorpions in the west.
+
+  - id: mountain-west
+    name: Mountain West
+    states: [mt, wy, co, id, ut]
+    climate: Dry air, high elevation, cold nights even in summer, and weather that turns dangerous within an hour.
+    hazards:
+      - {id: wildfire}
+      - {id: winter-storm}
+      - {id: avalanche, where: "Backcountry and mountain highways"}
+      - {id: flood, where: "Flash floods in canyons and burn scars"}
+      - {id: earthquake, where: "Utah's Wasatch Front, Idaho, Montana and the Yellowstone area"}
+      - {id: extreme-cold}
+      - {id: drought}
+    snakes: Prairie rattlesnake and western (Great Basin) rattlesnake. Several desert rattlesnakes in southern Utah.
+    wildlife: Grizzly bears in Montana, Wyoming and Idaho, black bears, moose, and mountain lions.
+
+  - id: southwest
+    name: Desert Southwest
+    states: [az, nm, nv]
+    climate: Extreme dry heat, a summer monsoon season with sudden storms, and cold desert nights.
+    hazards:
+      - {id: extreme-heat}
+      - {id: wildfire}
+      - {id: flood, where: "Monsoon flash floods in washes that were dry minutes before"}
+      - {id: drought}
+      - {id: dust-storm}
+      - {id: earthquake, where: "Nevada"}
+    snakes: Many rattlesnakes, including western diamondback, Mojave and sidewinder, and the Sonoran coral snake in Arizona.
+    wildlife: Gila monsters, bark scorpions, black widows, mountain lions, and Africanized bees.
+
+  - id: pacific-coast
+    name: Pacific Coast
+    states: [ca, or, wa]
+    climate: Mild, wet winters and dry summers along the coast, deserts and high mountains inland.
+    hazards:
+      - {id: earthquake}
+      - {id: wildfire}
+      - {id: flood, where: "Atmospheric river storms, and debris flows below burn scars"}
+      - {id: tsunami, where: "Coast"}
+      - {id: extreme-heat}
+      - {id: volcano, where: "Cascade Range in Washington and Oregon, and northern California"}
+      - {id: landslide}
+    snakes: Pacific rattlesnakes along most of the region, plus Mojave, sidewinder, speckled and red diamond rattlesnakes in southern California deserts.
+    wildlife: Black bears, mountain lions, and black widows.
+
+  - id: alaska
+    name: Alaska
+    states: [ak]
+    climate: Long, dark, severely cold winters, short summers, and communities that only connect by air or water.
+    hazards:
+      - {id: earthquake}
+      - {id: extreme-cold}
+      - {id: tsunami, where: "Coast"}
+      - {id: volcano, where: "Aleutians and Cook Inlet"}
+      - {id: winter-storm}
+      - {id: wildfire, where: "Interior"}
+      - {id: flood, where: "River ice jams in spring"}
+    snakes: No venomous snakes.
+    wildlife: Brown (grizzly) and black bears, polar bears on the north coast, and moose, which injure more people than bears do.
+
+  - id: hawaii
+    name: Hawaii
+    states: [hi]
+    climate: Warm all year, wet windward coasts and dry leeward sides, and islands that depend on shipped-in food and fuel.
+    hazards:
+      - {id: hurricane}
+      - {id: tsunami}
+      - {id: volcano, where: "Island of Hawaiʻi"}
+      - {id: wildfire, where: "Dry leeward grasslands"}
+      - {id: flood}
+      - {id: earthquake}
+    snakes: No native land snakes.
+    wildlife: Box jellyfish and strong currents at some beaches, and centipedes.
+
+# One-line "first move" for each hazard, shown on region guides.
+hazards:
+  tornado: {name: Tornado, first: "Get to the lowest floor, in an interior room with no windows, and cover your head."}
+  derecho: {name: Derecho, first: "Treat a derecho warning like a tornado warning: get inside and away from windows. Expect days without power."}
+  flood: {name: Flood and flash flood, first: "Move to higher ground. Never drive or walk into moving water."}
+  winter-storm: {name: Winter storm and blizzard, first: "Stay off the roads. If you are stranded, stay with your vehicle and keep the exhaust pipe clear."}
+  ice-storm: {name: Ice storm, first: "Expect long power outages and falling limbs. Plan safe heat before it hits."}
+  extreme-cold: {name: Extreme cold, first: "Cover every bit of skin outside, and never heat your home with a grill or an oven."}
+  extreme-heat: {name: Extreme heat, first: "Cool down during the hottest hours, drink water before you are thirsty, and check on older neighbors."}
+  hurricane: {name: Hurricane and tropical storm, first: "Know your evacuation zone. Run from the water, hide from the wind."}
+  coastal-storm: {name: Nor'easter and coastal storm, first: "Expect coastal flooding, heavy snow or rain, and outages lasting days."}
+  earthquake: {name: Earthquake, first: "Drop, cover and hold on. Expect aftershocks, and do not run outside during shaking."}
+  tsunami: {name: Tsunami, first: "If you feel a long, strong quake on the coast, or the sea pulls back, go to high ground on foot now."}
+  volcano: {name: Volcano, first: "Follow evacuation orders, and stay out of ash fall. Ash damages lungs and engines."}
+  wildfire: {name: Wildfire, first: "Leave early when told to go. Keep a go-bag and a full tank during fire season."}
+  drought: {name: Drought, first: "Store water before restrictions, and expect wells and crops to suffer first."}
+  avalanche: {name: Avalanche, first: "Check the avalanche forecast before you go, and carry a beacon, probe and shovel in the backcountry."}
+  dust-storm: {name: Dust storm, first: "If you are driving, pull off the road completely, turn off your lights and keep your foot off the brake."}
+  landslide: {name: Landslide and debris flow, first: "Leave areas below steep or burned slopes when heavy rain is forecast."}

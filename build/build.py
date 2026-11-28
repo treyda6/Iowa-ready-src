@@ -210,6 +210,35 @@ def load_library(path: Path) -> dict:
     return lib
 
 
+def load_regions(path: Path, states: dict) -> dict:
+    """content/regions.yml: every state in exactly one region, hazards from the table."""
+    data = load_yaml(path)
+    names, hazards = data["states"], data["hazards"]
+    seen: dict[str, str] = {}
+    for r in data["regions"]:
+        for f in ("id", "name", "states", "climate", "hazards", "snakes", "wildlife"):
+            if not r.get(f):
+                raise BuildError(f"{path.name}: region '{r.get('id')}' needs '{f}'")
+        for code in r["states"]:
+            if code not in names:
+                raise BuildError(f"{path.name}: region '{r['id']}' lists unknown state '{code}'")
+            if code in seen:
+                raise BuildError(f"{path.name}: state '{code}' is in both '{seen[code]}' and '{r['id']}'")
+            seen[code] = r["id"]
+        for h in r["hazards"]:
+            if h["id"] not in hazards:
+                raise BuildError(f"{path.name}: region '{r['id']}' uses unknown hazard '{h['id']}'")
+            h.update(hazards[h["id"]])
+        r["state_names"] = [(c, names[c]) for c in sorted(r["states"], key=lambda c: names[c])]
+    missing = sorted(set(names) - set(seen))
+    if missing:
+        raise BuildError(f"{path.name}: states with no region: {', '.join(missing)}")
+    for code in states:
+        if code not in names:
+            raise BuildError(f"{path.name}: state pack '{code}' is not in the states list")
+    return {"names": names, "regions": data["regions"], "region_of": seen}
+
+
 def build() -> dict:
     areas_list = load_yaml(CONTENT / "areas.yml")
     areas = {a["id"]: a for a in areas_list}
@@ -218,6 +247,7 @@ def build() -> dict:
     for p in sorted((CONTENT / "states").glob("*/state.yml")):
         s = load_yaml(p)
         states[s["code"]] = s
+    regions = load_regions(CONTENT / "regions.yml", states)
 
     topics = []
     seen_urls = {}
@@ -291,6 +321,15 @@ def build() -> dict:
         st = [t for t in topics if t["state"] == code]
         render("state.html", f"states/{code}/", state=s,
                groups=[(areas[a], [t for t in st if t["area"] == a]) for a in areas if any(t["area"] == a for t in st)])
+    for r in regions["regions"]:
+        render("region.html", f"regions/{r['id']}/", region=r,
+               packs=[(c, states[c]) for c in r["states"] if c in states])
+    render("region_pick.html", "region/", regions=regions["regions"])
+    write_json(DIST / "regions.json", {
+        "states": {c: {"name": n, "region": regions["region_of"][c], "pack": c in states,
+                       **({"blurb": states[c].get("blurb", "")} if c in states else {})}
+                   for c, n in regions["names"].items()},
+        "regions": {r["id"]: r["name"] for r in regions["regions"]}})
     render("search.html", "search/")
     render("glossary.html", "glossary/", glossary=sorted(glossary.items(), key=lambda kv: kv[0].lower()))
     essentials = [t for t in topics if t["essential"]]
@@ -368,7 +407,8 @@ def build() -> dict:
 
     # ---- versioned service worker with the shell list baked in
     shell = sorted({f["url"] for f in packs["core"]["files"]} | {"./", "offline/", "search/",
-                                                                  "search-index.json", "glossary.json"}
+                                                                  "search-index.json", "glossary.json",
+                                                                  "regions.json", "region/"}
                    | {f["url"] for f in packs.get("maps", {}).get("files", []) if f["url"].endswith("-counties.json")})
     sw = (SITE / "sw.js").read_text(encoding="utf-8")
     sw = sw.replace("__VERSION__", version).replace("__SHELL__", json.dumps(shell))
