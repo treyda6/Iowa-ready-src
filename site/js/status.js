@@ -6,7 +6,9 @@
   var root = document.body.dataset.root || "./";
   var $ = function (id) { return document.getElementById(id); };
   var KEY_COUNTY = "ir-county", KEY_SNAP = "ir-status";
-  var BBOX = "bbox.xmin=-96.7&bbox.ymin=40.3&bbox.xmax=-90.1&bbox.ymax=43.6&srid=EPSG_4326";
+  // The home state comes from the shared setting (site/js/region.js).
+  var STATE = window.IRRegion ? IRRegion.get() : "ia", ST = STATE.toUpperCase(), stateName = ST;
+  var BBOX = "";
   var NAMES = { 1: "SEVERE", 2: "HIGH", 3: "ELEVATED", 4: "ADVISORY", 5: "NORMAL" };
   var counties = [];
 
@@ -104,9 +106,9 @@
     if (!c) { msg("CHOOSE YOUR COUNTY FIRST.", "amber"); return; }
     if (!navigator.onLine) { msg("OFFLINE. SHOWING THE LAST SAVED READING.", "amber"); return; }
     msg("UPDATING…");
-    var snap = { at: new Date().toISOString(), county: c.fips, countyName: c.name, alerts: null, rivers: null, aqi: null };
+    var snap = { at: new Date().toISOString(), state: STATE, county: c.fips, countyName: c.name, alerts: null, rivers: null, aqi: null };
     var errs = [];
-    var a = getJSON("https://api.weather.gov/alerts/active?area=IA").then(function (d) {
+    var a = getJSON("https://api.weather.gov/alerts/active?area=" + ST).then(function (d) {
       snap.alerts = d.features.map(function (f) { return f.properties; }).filter(function (p) {
         return ((p.geocode && p.geocode.SAME) || []).indexOf(c.same) >= 0 && p.status === "Actual";
       }).map(function (p) {
@@ -115,7 +117,7 @@
       });
     }).catch(function () { errs.push("alerts"); });
     var g = getJSON("https://api.water.noaa.gov/nwps/v1/gauges?" + BBOX).then(function (d) {
-      snap.rivers = (d.gauges || []).filter(function (x) { return x.state && x.state.abbreviation === "IA"; })
+      snap.rivers = (d.gauges || []).filter(function (x) { return x.state && x.state.abbreviation === ST; })
         .map(function (x) {
           var o = (x.status && x.status.observed) || {};
           return { lid: x.lid, name: x.name, km: km(c.center, [x.longitude, x.latitude]), cat: o.floodCategory,
@@ -129,7 +131,7 @@
     Promise.all([a, g, q]).then(function () {
       var old = load();
       // Keep the previous reading for any source that failed this time
-      if (old && old.county === c.fips) {
+      if (old && old.county === c.fips && old.state === STATE) {
         if (snap.alerts === null) snap.alerts = old.alerts;
         if (snap.rivers === null) snap.rivers = old.rivers;
         if (snap.aqi === null) snap.aqi = old.aqi;
@@ -140,12 +142,22 @@
       msg(errs.length ? "COULD NOT REACH: " + errs.join(", ").toUpperCase() + ". OTHER DATA UPDATED." : "UPDATED.", errs.length ? "amber" : "green");
     });
   }
-  function load() { try { return JSON.parse(localStorage.getItem(KEY_SNAP)); } catch (e) { return null; } }
+  // A reading saved for a different home state is not shown.
+  function load() {
+    try { var s = JSON.parse(localStorage.getItem(KEY_SNAP)); return s && (s.state || "ia") === STATE ? s : null; } catch (e) { return null; }
+  }
+  // Saved county per state, so switching states and back keeps each choice.
+  function savedCounty() {
+    try { var m = JSON.parse(localStorage.getItem(KEY_COUNTY + "s") || "{}"); return m[STATE] || (STATE === "ia" ? localStorage.getItem(KEY_COUNTY) : null); } catch (e) { return null; }
+  }
+  function saveCounty(f) {
+    try { var m = JSON.parse(localStorage.getItem(KEY_COUNTY + "s") || "{}"); m[STATE] = f; localStorage.setItem(KEY_COUNTY + "s", JSON.stringify(m)); } catch (e) {}
+  }
 
   // ---------------------------------------------------------------- setup
   $("refresh").addEventListener("click", refresh);
   $("county").addEventListener("change", function () {
-    try { localStorage.setItem(KEY_COUNTY, $("county").value); } catch (e) {}
+    saveCounty($("county").value);
     refresh();
   });
   $("use-gps").addEventListener("click", function () {
@@ -155,24 +167,43 @@
       var me = [pos.coords.longitude, pos.coords.latitude];
       var best = counties.slice().sort(function (a, b) { return km(me, a.center) - km(me, b.center); })[0];
       $("county").value = best.fips;
-      try { localStorage.setItem(KEY_COUNTY, best.fips); } catch (e) {}
+      saveCounty(best.fips);
       msg("NEAREST COUNTY CENTER: " + best.name.toUpperCase() + ". CHANGE IT IF THAT IS WRONG.");
       refresh();
     }, function () { msg("COULD NOT GET YOUR LOCATION.", "amber"); }, { timeout: 20000, maximumAge: 600000 });
   });
 
-  fetch(root + "maps/ia-counties.json").then(function (r) { return r.json(); }).then(function (d) {
+  if (window.IRRegion) IRRegion.info(STATE).then(function (i) {
+    stateName = i.name;
+    var n = document.querySelectorAll(".state-name");
+    for (var k = 0; k < n.length; k++) n[k].textContent = i.name;
+    var po = $("outage-link");
+    if (po) po.href = "https://poweroutage.us/area/state/" + i.name.toLowerCase().replace(/ /g, "%20");
+  }).catch(function () {});
+  // Changing the home state on another page or tab reloads this page for the new state.
+  if (window.IRRegion) IRRegion.onChange(function (code) { if (code !== STATE) location.reload(); });
+
+  fetch(root + "maps/" + STATE + "-counties.json").then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (d) {
     counties = d.counties;
+    // River gauge search box: the state's own bbox when the data has one, else county centers plus a margin.
+    if (d.bbox && d.bbox.length === 4) {
+      BBOX = "bbox.xmin=" + d.bbox[0] + "&bbox.ymin=" + d.bbox[1] + "&bbox.xmax=" + d.bbox[2] + "&bbox.ymax=" + d.bbox[3] + "&srid=EPSG_4326";
+    } else {
+    var xs = counties.map(function (c) { return c.center[0]; }), ys = counties.map(function (c) { return c.center[1]; });
+    BBOX = "bbox.xmin=" + (Math.min.apply(null, xs) - 0.6).toFixed(2) + "&bbox.ymin=" + (Math.min.apply(null, ys) - 0.6).toFixed(2) +
+      "&bbox.xmax=" + (Math.max.apply(null, xs) + 0.6).toFixed(2) + "&bbox.ymax=" + (Math.max.apply(null, ys) + 0.6).toFixed(2) + "&srid=EPSG_4326";
+    }
     $("county").innerHTML = '<option value="">Choose your county…</option>' + counties.map(function (c) {
       return '<option value="' + c.fips + '">' + esc(c.name) + "</option>";
     }).join("");
-    var saved = localStorage.getItem(KEY_COUNTY);
+    var saved = savedCounty();
     if (saved) $("county").value = saved;
     var snap = load();
     render(snap);
     if (saved && navigator.onLine && (!snap || Date.now() - new Date(snap.at).getTime() > 10 * 60000)) refresh();
   }).catch(function () {
-    msg("COUNTY LIST NOT SAVED ON THIS DEVICE. CONNECT ONCE OR DOWNLOAD EVERYTHING FROM OFFLINE SETTINGS.", "amber");
+    msg(navigator.onLine ? "THE COUNTY LIST FOR " + stateName.toUpperCase() + " IS NOT BUILT YET. WEATHER ALERTS FOR YOUR AREA ARE AT WEATHER.GOV."
+      : "COUNTY LIST NOT SAVED ON THIS DEVICE. CONNECT ONCE OR DOWNLOAD EVERYTHING FROM OFFLINE SETTINGS.", "amber");
     render(load());
   });
 })();
