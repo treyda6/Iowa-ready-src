@@ -29,6 +29,11 @@ Each scenario covers what it is, how likely it is, what fails, the timeline, wha
 | [Severe solar storm](topic:ia/scenario-solar-storm) | 1 to 3 days | Out, possibly wide area | Fails in days if power stays out | Out if power stays out | Work, then fail with power | Fails with power | Days to months |
 | [Cyberattack](topic:ia/scenario-cyberattack) | None | Possibly out | Possibly affected | Possible shortage | Possibly out | Often affected first | Days to weeks |
 | [Nuclear incident or detonation](topic:ia/scenario-nuclear) | Minutes to hours | Depends | Contamination risk | Depends | Depends | Depends | Days (fallout) to years (war) |
+| [Severe pandemic](topic:ia/scenario-pandemic) | Weeks | Usually on | Usually on | Usually available | Usually on | Income loss | Months to years |
+| [Economic collapse and hyperinflation](topic:ia/scenario-economic-collapse) | Months, easy to miss | Usually on | Usually on | Expensive | Usually on | **Savings and income hit hard** | Years |
+| [Civil unrest](topic:ia/scenario-civil-unrest) | Hours to days | Usually on | Usually on | Stations close locally | Usually on | Stores closed locally | Days, longer in a broad crisis |
+| [Supply chain failure](topic:ia/scenario-supply-chain) | Days | Usually on | Usually on | Possible shortage | Usually on | Prices rise | Weeks to months |
+| [Multi-year drought](topic:ia/scenario-drought) | Seasons | On | **Wells and ponds drop** | On | On | Farm income hit | Years |
 
 ## The core plan that covers almost all of them
 
@@ -48,7 +53,7 @@ Look at the table and the same failures keep appearing: power, water, fuel, comm
 ## How to think about rare events
 
 - **Prepare for consequences, not causes.** You don't need a separate plan for every threat. You need answers to "no power for a month," "no fuel," "no phones," and "no money."
-- **Speed of onset matters.** Sudden events (EMP, cyberattack) favor what you already have at home. Slow events give time to adjust, but people tend to deny them until late.
+- **Speed of onset matters.** Sudden events (EMP, cyberattack) favor what you already have at home. Slow events (economic collapse, drought) give time to adjust, but people tend to deny them until late. In slow events, low debt, skills and relationships matter more than gear.
 - **Duration matters more than intensity.** A week without power is a hard camping trip. Three months is a different life. Build supplies and skills in layers: 72 hours, two weeks, three months.
 - **Rumors are part of every crisis.** Have trusted sources, and verify before acting.
 - **People are the biggest variable.** Most communities pull together in disasters. A few places and a few people turn on each other. Strong neighborhoods are the best protection.
