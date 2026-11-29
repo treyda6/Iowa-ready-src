@@ -35,6 +35,15 @@ python -m http.server -d dist   # open http://localhost:8000
 | `site/` | App shell: CSS, JS, service worker, icons, manifest |
 | `scripts/make_brand.js` | Regenerates the logo assets (favicon, PWA and maskable icons, Apple touch icon, iOS splash screens) from one spec. Run `node scripts/make_brand.js` with Playwright installed. |
 
+## My household profile
+
+Tools > Household lets a person describe their home: city, suburb or rural, city water or a well, stove type, generator, solar, laying hens and feed on hand, a garden, and rain barrel storage. It is stored only on the device, as IRStore key `household` (`site/js/household.js`), so it is part of the encrypted backup and is cleared by Erase.
+
+The profile turns into `when` tags (`hens`, `garden`, `rain`, `gas`, `electric`, `city`, `rural`, `well`, `generator`, `solar`):
+
+- `content/household.yml` maps each tag to recommended guides, shown on the home page ("For your household") and on the Household tab. The build fails on an unknown tag or topic.
+- An item in `content/readiness.yml` with `when: <tag>` shows, and counts toward the readiness score, only when the profile matches. Items without `when` always show.
+
 ## Regions and state packs
 
 Each person picks a home state on the "Your state" page (`region/`). It is stored on the device only, as `localStorage["ir-region"]` (a lowercase USPS code, default `ia`), and read through `window.IRRegion` in `site/js/region.js`. The map uses the same setting. Content resolves from most to least specific:

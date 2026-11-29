@@ -1,4 +1,6 @@
 # Readiness checklist shown on the Tools page. `link` is an optional topic (topic:slug or topic:ia/slug).
+# `when` is optional: the item shows (and counts toward the score) only when the person's on-device
+# household profile matches. Values are listed in household.yml.
 - group: Water
   items:
     - {id: water-14d, text: "At least 14 gallons of water stored per person (2 weeks)", link: "topic:water-storage"}
@@ -54,3 +56,26 @@
     - {id: com-locks, text: "Deadbolts with long strike-plate screws on every outside door", link: "topic:home-security"}
     - {id: com-em, text: "You know how to reach your county emergency management and 211", link: "topic:ia/iowa-emergency-contacts"}
     - {id: com-alert, text: "Signed up for Alert Iowa for your county", link: "topic:ia/iowa-emergency-contacts"}
+- group: Your household
+  items:
+    - {id: hh-hen-feed, when: hens, text: "A month of layer feed in metal cans with tight lids, used oldest bag first", link: "topic:backyard-flock"}
+    - {id: hh-hen-water, when: hens, text: "A spare waterer, and a way to keep the flock's water from freezing without power", link: "topic:backyard-flock"}
+    - {id: hh-hen-predator, when: hens, text: "Coop and run sealed with 1/2-inch hardware cloth and two-step latches", link: "topic:backyard-flock"}
+    - {id: hh-hen-bio, when: hens, text: "Flock kept away from wild birds, and the USDA sick bird hotline saved: 1-866-536-7593", link: "topic:backyard-flock"}
+    - {id: hh-hen-eggs, when: hens, text: "A plan to put spring and summer eggs by for winter", link: "topic:preserving-eggs"}
+    - {id: hh-gdn-soil, when: garden, text: "Garden soil tested for lead, or food grown in raised beds of clean soil", link: "topic:urban-garden"}
+    - {id: hh-gdn-seed, when: garden, text: "Two years of open-pollinated seed for your main crops, stored cool and dry", link: "topic:seed-saving"}
+    - {id: hh-gdn-calories, when: garden, text: "Calorie crops in the plan: potatoes, winter squash or dry beans", link: "topic:urban-garden"}
+    - {id: hh-gdn-frost, when: garden, text: "Row cover and hoops on hand to protect crops from frost", link: "topic:urban-garden"}
+    - {id: hh-rain-setup, when: rain, text: "Rain barrels with tight lids, screened inlets and a first-flush diverter", link: "topic:rainwater-harvesting"}
+    - {id: hh-rain-treat, when: rain, text: "A filter plus bleach or a way to boil, so rainwater can be made drinkable", link: "topic:rainwater-harvesting"}
+    - {id: hh-rain-winter, when: rain, text: "Barrels drained and disconnected before hard freezes", link: "topic:rainwater-harvesting"}
+    - {id: hh-gas-light, when: gas, text: "Everyone who cooks can light the stovetop by hand, and long matches are in the kitchen", link: "topic:cooking-without-power"}
+    - {id: hh-gas-meter, when: gas, text: "You know where the gas meter shut-off is, with a wrench kept next to it", link: "topic:cooking-without-power"}
+    - {id: hh-gas-backup, when: gas, text: "A backup way to cook outdoors with two weeks of fuel, in case the gas stops too", link: "topic:cooking-without-power"}
+    - {id: hh-elec-stove, when: electric, text: "A backup stove for outdoors with two weeks of fuel, since an electric range stops in an outage", link: "topic:cooking-without-power"}
+    - {id: hh-city-dark, when: city, text: "Blackout curtains or heavy blankets for the rooms you use at night in an outage", link: "topic:city-neighborhood"}
+    - {id: hh-city-routes, when: city, text: "Two routes out of the city that avoid main roads and bridges, and a place to go", link: "topic:city-neighborhood"}
+    - {id: hh-city-quiet, when: city, text: "Supplies kept out of sight from the street, and the household agrees not to talk about them", link: "topic:city-neighborhood"}
+    - {id: hh-well-power, when: well, text: "A way to run the well pump in an outage, or enough stored water to cover it", link: "topic:water-storage"}
+    - {id: hh-solar-off, when: solar, text: "You know whether your solar keeps working when the grid is down (most grid-tied systems shut off)", link: "topic:solar-basics"}
