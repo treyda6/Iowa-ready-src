@@ -33,6 +33,7 @@ python -m http.server -d dist   # open http://localhost:8000
 | `content/glossary.yml` | Tap-to-define terms |
 | `build/build.py`, `build/templates/` | The build and page templates |
 | `site/` | App shell: CSS, JS, service worker, icons, manifest |
+| `scripts/make_brand.js` | Regenerates the logo assets (favicon, PWA and maskable icons, Apple touch icon, iOS splash screens) from one spec. Run `node scripts/make_brand.js` with Playwright installed. |
 
 ## Regions and state packs
 
