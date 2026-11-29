@@ -16,6 +16,13 @@
   </div>
 </section>
 
+<section id="home-household" hidden>
+<h2 class="section-title">For your household</h2>
+<p class="small dim" id="home-hh-line"></p>
+<ul class="grid" id="home-hh-cards"></ul>
+</section>
+<script type="application/json" id="household-rules">{{ household|tojson }}</script>
+
 <h2 class="section-title">Training course</h2>
 <ul class="grid">
   <li><a class="card" href="{{ root }}course/">
@@ -27,6 +34,11 @@
 
 <h2 class="section-title">Your gear</h2>
 <ul class="grid">
+  <li id="home-hh-setup"><a class="card" href="{{ root }}tools/#household">
+    <span class="card-icon" aria-hidden="true"><svg class="ico"><use href="{{ root }}icons/sprite.svg#i-shelter"/></svg></span>
+    <span class="card-title">My household<span class="dim block small" id="home-hh-setup-text">Hens, a garden, rain barrels, a gas stove, city or country? Tell the app and it fits the checklist and guides to your home. Stays on this phone.</span></span>
+    <svg class="ico chev" aria-hidden="true"><use href="{{ root }}icons/sprite.svg#i-chev"/></svg>
+  </a></li>
   <li><a class="card" href="{{ root }}manuals/">
     <span class="card-icon" aria-hidden="true"><svg class="ico"><use href="{{ root }}icons/sprite.svg#i-manual"/></svg></span>
     <span class="card-title">Manuals<span class="dim block small">Type any generator, radio or filter. The app finds its manual and keeps it on this phone for offline use.</span></span>
@@ -76,4 +88,4 @@
   </a></li>
 </ul>
 {% endblock %}
-{% block scripts %}<script src="{{ root }}js/store.js" defer></script><script src="{{ root }}js/home-region.js" defer></script>{% endblock %}
+{% block scripts %}<script src="{{ root }}js/store.js" defer></script><script src="{{ root }}js/home-region.js" defer></script><script src="{{ root }}js/household.js" defer></script><script src="{{ root }}js/home-household.js" defer></script>{% endblock %}

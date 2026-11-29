@@ -1,4 +1,4 @@
-/* Personal tools: readiness checklist, go-bag, pantry, family plan, fuel and range, encrypted backup.
+/* Personal tools: readiness checklist, household profile, go-bag, pantry, family plan, fuel and range, encrypted backup.
    All data stays on this device (IndexedDB via IRStore). */
 (function () {
   "use strict";
@@ -20,7 +20,7 @@
   }
 
   // ---------------------------------------------------------------- tabs
-  var TABS = ["ready", "gobag", "pantry", "plan", "fuel", "backup"];
+  var TABS = ["ready", "household", "gobag", "pantry", "plan", "fuel", "backup"];
   function showTab() {
     var t = (location.hash || "#ready").slice(1);
     if (TABS.indexOf(t) < 0) t = "ready";
@@ -53,8 +53,12 @@
   var ready = { checked: {} };
   var boxes = document.querySelectorAll("input[data-ready]");
   function score() {
-    var n = boxes.length, done = 0;
-    boxes.forEach(function (b) { if (b.checked) done++; });
+    var n = 0, done = 0;
+    boxes.forEach(function (b) {
+      if (b.closest("li").hidden) return;   // items for things this household does not have
+      n++;
+      if (b.checked) done++;
+    });
     var pct = n ? Math.round(done / n * 100) : 0;
     $("score-pct").textContent = pct;
     $("score-bar").style.width = pct + "%";
@@ -74,7 +78,64 @@
         score();
       });
     });
+    hhReady.then(applyHousehold, applyHousehold);
+  });
+
+  // ---------------------------------------------------------------- household profile
+  var H = window.IRHousehold, hh = {}, hhForm = $("hh-form");
+  var HH_ICON = { hens: "ag", garden: "food", rain: "water", gas: "food", electric: "food", city: "community",
+    rural: "navigation", well: "water", generator: "power", solar: "power" };
+  /* Show checklist items that fit this household, hide the rest, and re-score. */
+  function applyHousehold() {
+    var t = H.tags(hh);
+    document.querySelectorAll("li[data-when]").forEach(function (li) { li.hidden = !t[li.dataset.when]; });
+    document.querySelectorAll("[data-ready-group]").forEach(function (g) {
+      g.hidden = !g.querySelector("li:not([hidden])");
+    });
+    $("hh-hint").hidden = H.isSet(hh);
     score();
+  }
+  function renderHousehold() {
+    var st = H.stats(hh), rows = [];
+    if (st.feedPerDay) {
+      rows.push(["FEED PER DAY", st.feedPerDay + " LB"]);
+      rows.push(["FEED PER MONTH", Math.round(st.feedPerDay * 30) + " LB"]);
+      if (st.feedDays != null) rows.push(["FEED LASTS", st.feedDays + " DAY" + (st.feedDays === 1 ? "" : "S"), st.feedDays >= 30 ? "green" : st.feedDays >= 14 ? "amber" : "red"]);
+      rows.push(["FLOCK WATER", (Math.round(st.waterPerDay * 10) / 10) + " GAL/DAY"]);
+      rows.push(["EGGS IN SEASON", "~" + st.eggsPerWeek + "/WEEK"]);
+    }
+    if (st.rainGal) rows.push(["RAIN STORAGE", st.rainGal + " GAL"]);
+    if (st.perInch) rows.push(["PER INCH OF RAIN", st.perInch + " GAL"]);
+    $("hh-stats").innerHTML = rows.map(function (r) {
+      return "<div><dt>" + r[0] + '</dt><dd class="' + (r[2] || "") + '">' + r[1] + "</dd></div>";
+    }).join("");
+    var g = H.guides(hh), root = document.body.dataset.root || "./";
+    $("hh-guides").innerHTML = g.length ? '<h2 class="section-title">Guides for your household</h2><ul class="grid">' + g.map(function (x) {
+      return '<li><a class="card" href="' + root + esc(x.url) + '"><span class="card-icon" aria-hidden="true"><svg class="ico"><use href="' + root + "icons/sprite.svg#i-" + (HH_ICON[x.when] || "home") + '"/></svg></span>' +
+        '<span class="card-title">' + esc(x.title) + '<span class="dim block small">' + esc(x.summary) + "</span></span>" +
+        '<svg class="ico chev" aria-hidden="true"><use href="' + root + 'icons/sprite.svg#i-chev"/></svg></a></li>';
+    }).join("") + "</ul>" : "";
+  }
+  function saveHousehold() {
+    Array.prototype.forEach.call(hhForm.elements, function (el) {
+      if (!el.name) return;
+      hh[el.name] = el.type === "checkbox" ? el.checked : el.value;
+    });
+    renderHousehold();
+    applyHousehold();
+    if (pantry) pantry.reload();
+    H.set(hh).then(function () { $("hh-saved").textContent = "SAVED ON THIS DEVICE " + new Date().toLocaleTimeString(); });
+  }
+  hhForm.addEventListener("change", saveHousehold);
+  hhForm.addEventListener("input", function (e) { if (e.target.type === "number") saveHousehold(); });
+  hhForm.addEventListener("submit", function (e) { e.preventDefault(); });
+  var hhReady = H.get().then(function (v) {
+    hh = v || {};
+    Array.prototype.forEach.call(hhForm.elements, function (el) {
+      if (!el.name || hh[el.name] == null) return;
+      if (el.type === "checkbox") el.checked = !!hh[el.name]; else el.value = hh[el.name];
+    });
+    renderHousehold();
   });
 
   // ---------------------------------------------------------------- inventory lists (go-bag and pantry)
@@ -178,9 +239,11 @@
         '<div><dt>WATER STORED</dt><dd class="' + (gal >= need ? "green" : "amber") + '">' + gal + " GAL</dd></div>" +
         "<div><dt>2-WEEK GOAL</dt><dd>" + need + " GAL</dd></div>" +
         '<div><dt>WATER LASTS</dt><dd class="' + (days >= 14 ? "green" : "amber") + '">' + days + " DAY" + (days === 1 ? "" : "S") + "</dd></div>" +
-        "<div><dt>ITEMS</dt><dd>" + d.items.length + "</dd></div>";
+        "<div><dt>ITEMS</dt><dd>" + d.items.length + "</dd></div>" +
+        (H.stats(hh).rainGal ? "<div><dt>RAIN, NOT FOR DRINKING UNTREATED</dt><dd>" + H.stats(hh).rainGal + " GAL</dd></div>" : "");
     }
   });
+  hhReady.then(pantry.reload);
   $("people").addEventListener("change", function () {
     var d = pantry.data();
     d.people = Math.max(1, Math.min(30, parseInt($("people").value, 10) || 1));
@@ -394,7 +457,7 @@
   });
   $("bk-erase").addEventListener("click", function () {
     if (!confirm("Erase ALL personal data on this device? This cannot be undone.")) return;
-    if (!confirm("Are you sure? Go-bag, pantry, family plan, checklist and saved manuals will all be deleted.")) return;
+    if (!confirm("Are you sure? Go-bag, pantry, family plan, household profile, checklist and saved manuals will all be deleted.")) return;
     try { indexedDB.deleteDatabase("iowa-ready-manuals"); } catch (e) {}
     S.clear().then(function () {
       Object.keys(localStorage).forEach(function (k) { if (k.indexOf("ir-check:") === 0) localStorage.removeItem(k); });

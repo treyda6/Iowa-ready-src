@@ -6,6 +6,7 @@
 
 <nav class="tool-tabs" role="tablist" aria-label="Tools">
   <a role="tab" href="#ready" data-tab="ready">Checklist</a>
+  <a role="tab" href="#household" data-tab="household">Household</a>
   <a role="tab" href="#gobag" data-tab="gobag">Go-bag</a>
   <a role="tab" href="#pantry" data-tab="pantry">Pantry</a>
   <a role="tab" href="#plan" data-tab="plan">Family plan</a>
@@ -25,16 +26,53 @@
       <div class="small dim mono" id="score-count"></div>
     </div>
   </div>
+  <p class="small dim" id="hh-hint">Tell the app about your home on the <a href="#household">Household</a> tab to add items for hens, a garden, rain barrels, your stove and where you live.</p>
   {% for g in readiness %}
-  <div class="phase">
+  <div class="phase" data-ready-group>
     <h2 class="phase-before">{{ g.group }}</h2>
     <ul>
     {% for it in g["items"] %}
-      <li><label><input type="checkbox" data-ready="{{ it.id }}"> <span>{{ it.text }}{% if it.url %} <a href="{{ root }}{{ it.url }}" class="small">How</a>{% endif %}</span></label></li>
+      <li{% if it.when %} data-when="{{ it.when }}" hidden{% endif %}><label><input type="checkbox" data-ready="{{ it.id }}"> <span>{{ it.text }}{% if it.url %} <a href="{{ root }}{{ it.url }}" class="small">How</a>{% endif %}</span></label></li>
     {% endfor %}
     </ul>
   </div>
   {% endfor %}
+</section>
+
+<!-- My household -->
+<section class="tool" id="tab-household" role="tabpanel" aria-label="My household" hidden>
+  <p class="small">Describe your home and the app fits itself to it: extra checklist items, guides on the home page, and numbers for your flock and rain barrels. This stays on this device and is included in your encrypted backup.</p>
+  <form id="hh-form" autocomplete="off">
+    <fieldset class="panel">
+      <legend>WHERE YOU LIVE</legend>
+      <label>Setting
+        <select name="setting"><option value="">Not set</option><option value="city">City neighborhood</option><option value="suburb">Suburb or small town</option><option value="rural">Rural or acreage</option></select>
+      </label>
+      <label>Household water
+        <select name="water"><option value="">Not set</option><option value="city">City water</option><option value="well">Private well</option></select>
+      </label>
+    </fieldset>
+    <fieldset class="panel">
+      <legend>COOKING AND POWER</legend>
+      <label>Kitchen stove
+        <select name="stove"><option value="">Not set</option><option value="gas">Natural gas</option><option value="propane">Propane</option><option value="electric">Electric or induction</option><option value="wood">Wood</option></select>
+      </label>
+      <div class="doc-row"><label><input type="checkbox" name="generator"> A generator</label></div>
+      <div class="doc-row"><label><input type="checkbox" name="solar"> Solar panels</label></div>
+    </fieldset>
+    <fieldset class="panel">
+      <legend>FOOD AND WATER YOU PRODUCE</legend>
+      <label>Laying hens <input name="hens" type="number" min="0" max="500" step="1" inputmode="numeric" placeholder="0"></label>
+      <label>Chicken feed on hand (pounds) <input name="feedLb" type="number" min="0" max="10000" step="1" inputmode="numeric" placeholder="e.g. 50"></label>
+      <div class="doc-row"><label><input type="checkbox" name="garden"> A food garden</label></div>
+      <label>Rain barrel storage (gallons) <input name="rainGal" type="number" min="0" max="100000" step="1" inputmode="numeric" placeholder="e.g. 110"></label>
+      <label>Roof area draining to your barrels (square feet, footprint) <input name="roofSqft" type="number" min="0" max="100000" step="10" inputmode="numeric" placeholder="e.g. 400"></label>
+    </fieldset>
+  </form>
+  <dl class="stats mono" id="hh-stats"></dl>
+  <p class="mono small dim" id="hh-saved" role="status" aria-live="polite"></p>
+  <div id="hh-guides"></div>
+  <script type="application/json" id="household-rules">{{ household|tojson }}</script>
 </section>
 
 <!-- Go-bag -->
@@ -177,5 +215,6 @@
 {% endblock %}
 {% block scripts %}
 <script src="{{ root }}js/store.js" defer></script>
+<script src="{{ root }}js/household.js" defer></script>
 <script src="{{ root }}js/tools.js" defer></script>
 {% endblock %}

@@ -1,0 +1,14 @@
+# "My household" profile (Tools > Household). The profile lives only on the device, in IRStore key "household".
+# Each rule lists the guides recommended on the home page and the Household tab when the profile matches `when`.
+# `when` values: hens, garden, rain, gas (gas or propane stove), electric (electric stove), city (city or suburb),
+# rural, well, generator, solar. Readiness items in readiness.yml can use the same `when` values.
+- {when: hens, label: "Your flock", topics: [backyard-flock, preserving-eggs]}
+- {when: garden, label: "Your garden", topics: [urban-garden, seed-saving, home-canning-safety]}
+- {when: rain, label: "Your rain barrels", topics: [rainwater-harvesting, disinfect-water-bleach]}
+- {when: gas, label: "Your gas stove", topics: [cooking-without-power, carbon-monoxide]}
+- {when: electric, label: "Your electric stove", topics: [cooking-without-power, fridge-outage]}
+- {when: city, label: "Your neighborhood", topics: [city-neighborhood, neighborhood-plan, home-security]}
+- {when: rural, label: "Living rural", topics: [neighborhood-plan, fuel-storage, finding-water]}
+- {when: well, label: "Your well", topics: [generator-safety, water-storage]}
+- {when: generator, label: "Your generator", topics: [generator-safety, fuel-storage]}
+- {when: solar, label: "Your solar", topics: [solar-basics, batteries]}

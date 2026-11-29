@@ -77,6 +77,26 @@ def validate(meta: dict, path: Path, areas: dict, states: dict) -> None:
             raise BuildError(f"{path}: checklist keys are before, during, after")
 
 
+HOUSEHOLD_WHEN = {"hens", "garden", "rain", "gas", "electric", "city", "rural", "well", "generator", "solar"}
+
+
+def load_household(path: Path, topics: list) -> list:
+    """Household profile rules, with each topic resolved to its title, summary and URL."""
+    by_key = {(t["slug"] if t["state"] == "general" else f"{t['state']}/{t['slug']}"): t for t in topics}
+    rules = []
+    for r in load_yaml(path):
+        if r.get("when") not in HOUSEHOLD_WHEN:
+            raise BuildError(f"{path}: unknown when '{r.get('when')}'")
+        out = []
+        for key in r["topics"]:
+            if key not in by_key:
+                raise BuildError(f"{path}: unknown topic '{key}'")
+            t = by_key[key]
+            out.append({"key": key, "title": t["title"], "summary": t["summary"], "url": t["url"]})
+        rules.append({"when": r["when"], "label": r["label"], "topics": out})
+    return rules
+
+
 # ---------------------------------------------------------------- rendering
 CALLOUT_RE = re.compile(r"^:::(tip|warning|danger|note)\s*\n(.*?)\n:::\s*$", re.S | re.M)
 CALLOUT_LABEL = {"tip": "TIP", "warning": "WARNING", "danger": "DANGER", "note": "NOTE"}
@@ -308,8 +328,10 @@ def build() -> dict:
         pages.append(url)
 
     by_area = {a: [t for t in topics if t["area"] == a] for a in areas}
+    topic_keys = {(t["slug"] if t["state"] == "general" else f"{t['state']}/{t['slug']}"): t["url"] for t in topics}
+    household = load_household(CONTENT / "household.yml", topics)
 
-    render("home.html", "", by_area=by_area, topic_count=len(topics),
+    render("home.html", "", by_area=by_area, topic_count=len(topics), household=household,
            state_topics={c: [t for t in topics if t["state"] == c] for c in states})
     for a in areas_list:
         render("area.html", f"a/{a['id']}/", area=a, topics=by_area[a["id"]])
@@ -344,15 +366,16 @@ def build() -> dict:
     render("about.html", "about/", topics=topics)
     render("map.html", "map/", map_meta=map_meta, map_state="ia")
     readiness = load_yaml(CONTENT / "readiness.yml")
-    topic_keys = {(t["slug"] if t["state"] == "general" else f"{t['state']}/{t['slug']}"): t["url"] for t in topics}
     for g in readiness:
         for it in g["items"]:
+            if it.get("when") and it["when"] not in HOUSEHOLD_WHEN:
+                raise BuildError(f"content/readiness.yml: {it['id']} has unknown when '{it['when']}'")
             if it.get("link"):
                 key = it["link"].removeprefix("topic:")
                 if key not in topic_keys:
                     raise BuildError(f"content/readiness.yml: link to unknown topic '{key}'")
                 it["url"] = topic_keys[key]
-    render("tools.html", "tools/", readiness=readiness)
+    render("tools.html", "tools/", readiness=readiness, household=household)
     library = load_library(CONTENT / "library.yml")
     render("manuals.html", "manuals/", shelf=library["shelf"])
     render("library.html", "library/", library=library)
