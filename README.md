@@ -44,6 +44,16 @@ The profile turns into `when` tags (`hens`, `garden`, `rain`, `gas`, `electric`,
 - `content/household.yml` maps each tag to recommended guides, shown on the home page ("For your household") and on the Household tab. The build fails on an unknown tag or topic.
 - An item in `content/readiness.yml` with `when: <tag>` shows, and counts toward the readiness score, only when the profile matches. Items without `when` always show.
 
+## Pantry barcode scanning
+
+Tools > Pantry > "Scan a barcode" opens the camera (`site/js/barcode.js`). Everything it uses is free:
+
+- **Reading the code:** the browser's built-in `BarcodeDetector` where it exists (Chrome on Android). Elsewhere (iPhone, Firefox) it falls back to [ZXing](https://github.com/zxing-js/library) (Apache-2.0), vendored at `site/scan-lib/zxing.min.js`. It is not in the precached shell, so devices that never need it never download it; on a device without a built-in detector, opening the Pantry tab while online saves it, and "Download everything" saves it too. Typing the number under the bars always works.
+- **Naming the item:** first codes this device has already seen (IRStore key `barcodes`, so it is in the encrypted backup and cleared by Erase), then [Open Food Facts](https://world.openfoodfacts.org) when online. Only the barcode number is sent. When there is no match, the name the person types is remembered for that code.
+- Scanning something already in the pantry offers to add one more instead of a duplicate row. Pantry items keep their code in a `code` field.
+
+To update ZXing, replace `zxing.min.js` with `umd/index.min.js` from the `@zxing/library` npm package and drop its `sourceMappingURL` line.
+
 ## Regions and state packs
 
 Each person picks a home state on the "Your state" page (`region/`). It is stored on the device only, as `localStorage["ir-region"]` (a lowercase USPS code, default `ia`), and read through `window.IRRegion` in `site/js/region.js`. The map uses the same setting. Content resolves from most to least specific:
