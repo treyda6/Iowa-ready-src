@@ -200,9 +200,12 @@
       var f = e.target, it = { id: uid() };
       Array.prototype.forEach.call(f.elements, function (el) { if (el.name) it[el.name] = el.value.trim(); });
       if (!it.name) return;
+      if (!it.code) delete it.code;
       data.items.push(it);
+      if (cfg.onAdd) cfg.onAdd(it);
       f.reset();
-      f.elements[0].focus();
+      f.querySelectorAll("input[type=hidden]").forEach(function (el) { el.value = ""; });
+      f.querySelector("input:not([type=hidden])").focus();
       save().then(render);
     });
     S.get(key).then(function (v) { if (v) data = v; if (!data.items) data.items = []; render(); });
@@ -229,6 +232,11 @@
 
   var pantry = inventory("pantry", {
     list: "pantry-list", form: "pantry-form", sortByExp: true,
+    onAdd: function (it) {
+      // Learn the name the person settled on, so the next scan of this code fills it in, even offline.
+      if (it.code && window.IRBarcode) IRBarcode.remember(it.code, it.name, it.unit);
+      scanMsg("");
+    },
     after: function (d) {
       var people = d.people || 1;
       $("people").value = people;
@@ -249,6 +257,53 @@
     d.people = Math.max(1, Math.min(30, parseInt($("people").value, 10) || 1));
     S.set("pantry", d).then(pantry.reload);
   });
+
+  // ---------------------------------------------------------------- barcode scanning (pantry)
+  function scanMsg(t, cls) {
+    var el = $("pantry-scan-msg");
+    el.hidden = !t;
+    el.textContent = t;
+    el.className = "mono small " + (cls || "");
+  }
+  function addOneMore(it) {
+    var n = parseFloat(it.qty);
+    var next = isFinite(n) ? String(Math.round((n + 1) * 100) / 100) : "2";
+    if (!confirm("You already have " + it.name + (it.qty ? " (" + it.qty + (it.unit ? " " + it.unit : "") + ")" : "") +
+      ". Add one more?\n\nChoose Cancel to add it as a separate item with its own use-by date.")) return false;
+    it.qty = next;
+    S.set("pantry", pantry.data()).then(function () { pantry.reload(); refreshExpiry(); });
+    scanMsg("ADDED ONE MORE: " + it.name.toUpperCase() + ", NOW " + next + (it.unit ? " " + it.unit.toUpperCase() : ""), "green");
+    return true;
+  }
+  function onScan(code) {
+    if (!code) return;
+    var B = window.IRBarcode, f = $("pantry-form");
+    var same = pantry.data().items.filter(function (x) { return x.code && B.normalize(x.code) === code; })[0];
+    if (same && addOneMore(same)) return;
+    f.elements.code.value = code;
+    scanMsg("LOOKING UP " + code + "…");
+    B.lookup(code).then(function (hit) {
+      if (f.elements.code.value !== code) return; // another scan or an add happened meanwhile
+      if (hit) {
+        f.elements.name.value = hit.name;
+        if (hit.unit) f.elements.unit.value = hit.unit;
+        scanMsg("FOUND (" + hit.source.toUpperCase() + "). CHECK THE NAME, ADD QUANTITY AND USE-BY, THEN ADD.", "green");
+      } else {
+        if (same) f.elements.name.value = same.name;
+        scanMsg((navigator.onLine ? "NOT IN THE FREE PRODUCT DATABASE. " : "OFFLINE, SO NO NAME LOOKUP. ") +
+          "TYPE A NAME AND HANDCRANK WILL REMEMBER IT FOR THIS BARCODE.", "amber");
+      }
+      (hit || same ? f.elements.qty : f.elements.name).focus();
+    });
+  }
+  if (window.IRBarcode) {
+    $("pantry-scan").addEventListener("click", function () { IRBarcode.scan(onScan); });
+    var warmScan = function () { if (location.hash === "#pantry") IRBarcode.warm(); };
+    window.addEventListener("hashchange", warmScan);
+    warmScan();
+  } else {
+    $("pantry-scan").hidden = true;
+  }
 
   // ---------------------------------------------------------------- fuel and range
   var fuelForm = $("fuel-form"), fuel = {};

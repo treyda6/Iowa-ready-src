@@ -97,7 +97,11 @@
     <input id="people" type="number" min="1" max="30" value="1" inputmode="numeric" class="num">
     <dl class="stats mono" id="pantry-stats"></dl>
   </div>
+  <p class="scan-row"><button type="button" class="btn" id="pantry-scan"><svg class="ico" aria-hidden="true"><use href="{{ root }}icons/sprite.svg#i-scan"/></svg>Scan a barcode</button>
+    <span class="small dim">Scan to fill in the name. Scan something you already have to add one more. When online, only the barcode number is sent to the free <a href="https://world.openfoodfacts.org">Open Food Facts</a> database to look up the name.</span></p>
+  <p class="mono small" id="pantry-scan-msg" role="status" hidden></p>
   <form class="add-row" id="pantry-form" autocomplete="off">
+    <input type="hidden" id="pt-code" name="code">
     <label class="sr" for="pt-name">Item</label><input id="pt-name" name="name" placeholder="Item (e.g. canned beans)" required>
     <label class="sr" for="pt-qty">Quantity</label><input id="pt-qty" name="qty" placeholder="Qty" inputmode="decimal" size="4">
     <label class="sr" for="pt-unit">Unit</label>
@@ -216,5 +220,6 @@
 {% block scripts %}
 <script src="{{ root }}js/store.js" defer></script>
 <script src="{{ root }}js/household.js" defer></script>
+<script src="{{ root }}js/barcode.js" defer></script>
 <script src="{{ root }}js/tools.js" defer></script>
 {% endblock %}
