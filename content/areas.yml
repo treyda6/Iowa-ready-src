@@ -12,5 +12,5 @@
 - {id: community, name: Security and community, icon: "🤝", blurb: "Neighborhood plans, bartering and skills."}
 - {id: vehicles, name: Vehicles and tools, icon: "🔧", blurb: "Maintenance, field repairs, EMP, fuel storage and range, and essential tools."}
 - {id: rebuild, name: Rebuilding skills, icon: "🛠", blurb: "Soap, seed saving, repairs and the know-how to keep going for the long haul."}
-- {id: ag, name: Livestock and ag, icon: "🐄", blurb: "Farm resilience for Iowa operations."}
+- {id: ag, name: Livestock and ag, icon: "🐄", blurb: "Backyard flocks and farm resilience."}
 - {id: official, name: Legal and official, icon: "🏛", blurb: "Emergency management contacts, 211, shelters and evacuation."}
