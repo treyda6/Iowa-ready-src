@@ -1,8 +1,12 @@
-# Iowa Ready
+# Handcrank
 
-An offline-first, installable survival and preparedness encyclopedia for Iowa. It is a static site built by Python and published to GitHub Pages. After the first visit it works with no signal.
+An offline-first, installable preparedness field guide for everyone. Life runs on systems that work so well most of us have never had to know the basics. Handcrank keeps those basics on your phone, adapted to your state, and it works with no signal.
+
+It was first built for Iowa, which is still the most complete state pack. It is a static site built by Python and published to GitHub Pages.
 
 > Educational content only. Not a substitute for professional medical, legal or emergency guidance. Always follow official instructions during an emergency.
+
+Internal storage names (`iowa-ready-personal`, `iowa-ready-manuals`, the `iowa-ready-backup` file format) and the repository names keep the old name on purpose, so data people already saved and backups they already made keep working.
 
 ## Publishing
 
@@ -24,11 +28,23 @@ python -m http.server -d dist   # open http://localhost:8000
 | --- | --- |
 | `content/general/<area>/<slug>.md` | Topics that apply anywhere |
 | `content/states/<xx>/` | A state data pack (`state.yml` plus topics). Iowa is `ia`. |
+| `content/regions.yml` | All 50 states plus DC, each in one of 12 regions, with each region's hazards, climate, snakes and wildlife |
 | `content/areas.yml` | The 15 encyclopedia areas |
 | `content/map_states.yml` | Map state packs: all 50 states and DC, default state, basemap zoom |
 | `content/glossary.yml` | Tap-to-define terms |
 | `build/build.py`, `build/templates/` | The build and page templates |
 | `site/` | App shell: CSS, JS, service worker, icons, manifest |
+| `scripts/make_brand.js` | Regenerates the logo assets (favicon, PWA and maskable icons, Apple touch icon, iOS splash screens) from one spec. Run `node scripts/make_brand.js` with Playwright installed. |
+
+## Regions and state packs
+
+Each person picks a home state on the "Your state" page (`region/`). It is stored on the device only, as `localStorage["ir-region"]` (a lowercase USPS code, default `ia`), and read through `window.IRRegion` in `site/js/region.js`. The map uses the same setting. Content resolves from most to least specific:
+
+1. **State pack** (`content/states/<code>/`): local topics, contacts and data. Iowa is the only complete pack so far.
+2. **Region guide** (`content/regions.yml`, rendered to `regions/<id>/`): the hazards to plan for, climate, venomous snakes and other wildlife.
+3. **General topics** (`content/general/`): these apply anywhere.
+
+A state without a pack gets its region guide and every general topic. When you add a pack under `content/states/<code>/`, it shows up for that state automatically. The build fails if a state is missing from a region, is listed in two regions, or names an unknown hazard.
 
 ## Writing a topic
 

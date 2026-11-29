@@ -1,4 +1,4 @@
-/* Iowa Ready service worker. Version and shell list are filled in by build/build.py. */
+/* Handcrank service worker. Version and shell list are filled in by build/build.py. */
 "use strict";
 var VERSION = "__VERSION__";
 var SHELL = __SHELL__;

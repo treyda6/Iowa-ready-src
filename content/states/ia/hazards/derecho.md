@@ -47,3 +47,5 @@ The 2020 derecho crossed Iowa in a single afternoon. The National Weather Servic
 - **Phone and internet service failed** when towers and power went down. A NOAA weather radio and a battery AM/FM radio kept working.
 - **Long outages** meant spoiled food, no water in some rural homes with electric well pumps, and heat stress in August. Plan for 2 weeks without power.
 - **Generator carbon monoxide** caused poisonings in the days after.
+
+For the full plan that applies anywhere, see [Tornadoes](topic:tornado).

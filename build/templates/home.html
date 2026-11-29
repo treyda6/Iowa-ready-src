@@ -3,7 +3,7 @@
 <section class="hero">
   <p class="kicker">Field guide · Works offline</p>
   <h1>Be ready when the grid is down.</h1>
-  <p class="lead">Plain-English survival and preparedness guides for Iowa that keep working with no signal. Save everything to this phone before you need it.</p>
+  <p class="lead">Plain-English preparedness guides that adapt to where you live and keep working with no signal. Save everything to this phone before you need it.</p>
   <form class="searchbar" action="{{ root }}search/" method="get" role="search">
     <label class="sr" for="home-q">Search all topics</label>
     <span class="search-field"><svg class="ico" aria-hidden="true"><use href="{{ root }}icons/sprite.svg#i-search"/></svg><input id="home-q" name="q" type="search" placeholder="Water, tornado, CO…" autocomplete="off"></span>
@@ -57,15 +57,23 @@
 {% endfor %}
 </ul>
 
-<h2 class="section-title">State packs</h2>
-<ul class="grid">
-{% for code, s in states.items() %}
-  <li><a class="card" href="{{ root }}states/{{ code }}/">
-    <span class="card-icon" aria-hidden="true"><svg class="ico"><use href="{{ root }}icons/sprite.svg#i-state"/></svg></span>
-    <span class="card-title">{{ s.name }}<span class="dim block small">{{ s.blurb }}</span></span>
-    <span class="card-meta">{{ state_topics[code]|length }}</span>
+<h2 class="section-title">Where you live</h2>
+<ul class="grid" id="home-region">
+  <li><a class="card" id="home-region-guide" href="{{ root }}regions/midwest/">
+    <span class="card-icon" aria-hidden="true"><svg class="ico"><use href="{{ root }}icons/sprite.svg#i-hazards"/></svg></span>
+    <span class="card-title"><span id="home-region-name">Midwest</span> guide<span class="dim block small">The hazards that matter most here, climate, and dangerous snakes and wildlife.</span></span>
+    <svg class="ico chev" aria-hidden="true"><use href="{{ root }}icons/sprite.svg#i-chev"/></svg>
   </a></li>
-{% endfor %}
+  <li><a class="card" id="home-state-pack" href="{{ root }}states/ia/">
+    <span class="card-icon" aria-hidden="true"><svg class="ico"><use href="{{ root }}icons/sprite.svg#i-state"/></svg></span>
+    <span class="card-title"><span id="home-state-name">Iowa</span> pack<span class="dim block small" id="home-state-blurb">Local hazards, contacts, regulations and data.</span></span>
+    <svg class="ico chev" aria-hidden="true"><use href="{{ root }}icons/sprite.svg#i-chev"/></svg>
+  </a></li>
+  <li><a class="card" href="{{ root }}region/">
+    <span class="card-icon" aria-hidden="true"><svg class="ico"><use href="{{ root }}icons/sprite.svg#i-navigation"/></svg></span>
+    <span class="card-title">Change your state<span class="dim block small" id="home-region-hint">Showing Iowa. Pick your own state so the guides match where you live.</span></span>
+    <svg class="ico chev" aria-hidden="true"><use href="{{ root }}icons/sprite.svg#i-chev"/></svg>
+  </a></li>
 </ul>
 {% endblock %}
-{% block scripts %}<script src="{{ root }}js/store.js" defer></script>{% endblock %}
+{% block scripts %}<script src="{{ root }}js/store.js" defer></script><script src="{{ root }}js/home-region.js" defer></script>{% endblock %}

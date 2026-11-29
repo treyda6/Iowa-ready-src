@@ -31,3 +31,5 @@ reviewed: 2026-11-27
 ---
 
 A tornado watch means conditions are right for tornadoes. A tornado warning means one is happening or about to. Outdoor sirens are meant for people outside, so do not count on hearing one indoors; NOAA weather radio and phone alerts are more reliable.
+
+For the full plan that applies anywhere, see [Tornadoes](topic:tornado).

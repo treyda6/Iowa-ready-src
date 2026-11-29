@@ -1,42 +1,44 @@
-/* Iowa Ready design system.
-   One accent (signal green), amber and red only for warnings. Sans for reading, mono for labels and readouts.
+/* Handcrank design system.
+   One accent (crank orange) on warm graphite. Status colors: green ok, yellow caution, red danger. Sans for reading, mono for labels and readouts.
    Dark by default, light via [data-theme=light]. */
 
 /* ---------- tokens ---------- */
 :root, [data-theme="dark"] {
-  --bg: #0b0d0c;
-  --surface: #121614;
-  --surface-2: #181d1a;
-  --border: #242b27;
-  --border-strong: #34403a;
-  --fg: #e4e9e6;
-  --muted: #8a958f;
-  --accent: #5ccf8c;
-  --accent-ink: #06130b;
-  --accent-soft: rgba(92, 207, 140, .12);
-  --warn: #e2a63b;
-  --warn-soft: rgba(226, 166, 59, .12);
-  --danger: #ef5d55;
-  --danger-soft: rgba(239, 93, 85, .12);
-  --info: #7fb4e0;
+  --bg: #131211;
+  --surface: #1b1a18;
+  --surface-2: #23211e;
+  --border: #2e2b27;
+  --border-strong: #433e37;
+  --fg: #eeeae4;
+  --muted: #a0988e;
+  --accent: #f08a3e;
+  --accent-ink: #1c0e03;
+  --accent-soft: rgba(240, 138, 62, .13);
+  --warn: #e8c54d;
+  --warn-soft: rgba(232, 197, 77, .12);
+  --danger: #f0645c;
+  --danger-soft: rgba(240, 100, 92, .12);
+  --info: #86b6e0;
+  --ok: #6cc58e;
   color-scheme: dark;
 }
 [data-theme="light"] {
-  --bg: #f4f4f0;
+  --bg: #f7f4ef;
   --surface: #ffffff;
-  --surface-2: #ecece6;
-  --border: #dcdcd3;
-  --border-strong: #c2c2b7;
-  --fg: #161a18;
-  --muted: #5b635e;
-  --accent: #17713f;
+  --surface-2: #efeae2;
+  --border: #e2dbd0;
+  --border-strong: #cbc2b4;
+  --fg: #1c1a16;
+  --muted: #625b52;
+  --accent: #b14f10;
   --accent-ink: #ffffff;
-  --accent-soft: rgba(23, 113, 63, .09);
-  --warn: #8c5a00;
-  --warn-soft: rgba(176, 116, 0, .10);
+  --accent-soft: rgba(177, 79, 16, .09);
+  --warn: #7a6100;
+  --warn-soft: rgba(160, 128, 0, .10);
   --danger: #b3261e;
   --danger-soft: rgba(179, 38, 30, .08);
   --info: #1f5f99;
+  --ok: #1d7443;
   color-scheme: light;
 }
 :root {
@@ -52,7 +54,7 @@
 /* Legacy names, kept so older component CSS keeps working. Prefer the tokens above. */
 :root, [data-theme] {
   --bg2: var(--surface); --panel: var(--surface); --line: var(--border);
-  --text: var(--fg); --dim: var(--muted); --green: var(--accent); --amber: var(--warn); --red: var(--danger);
+  --text: var(--fg); --dim: var(--muted); --green: var(--ok); --amber: var(--warn); --red: var(--danger);
   --link: var(--accent); --focus: var(--warn); --shadow: none; --glow-g: none; --glow-a: none;
 }
 
@@ -67,7 +69,7 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 h1, h2, h3, h4 { font-family: var(--sans); color: var(--fg); letter-spacing: -.01em; }
-h1 { font-size: var(--t-xl); line-height: 1.2; font-weight: 650; margin: var(--s4) 0 var(--s2); letter-spacing: -.02em; }
+h1 { font-size: var(--t-xl); line-height: 1.2; font-weight: 700; margin: var(--s4) 0 var(--s2); letter-spacing: -.02em; }
 h2 { font-size: var(--t-lg); line-height: 1.3; font-weight: 600; margin: var(--s6) 0 var(--s2); }
 h3 { font-size: var(--t-md); line-height: 1.4; font-weight: 600; margin: var(--s5) 0 var(--s1); }
 p { margin: 0 0 var(--s3); }
@@ -84,7 +86,7 @@ code { font-size: .9em; background: var(--surface-2); padding: 1px 4px; border-r
 .dim { color: var(--muted); }
 .block { display: block; }
 .small { font-size: var(--t-sm); }
-.green { color: var(--accent); }
+.green { color: var(--ok); }
 .amber { color: var(--warn); }
 .red { color: var(--danger); }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -107,13 +109,21 @@ code { font-size: .9em; background: var(--surface-2); padding: 1px 4px; border-r
   background: var(--bg); border-bottom: 1px solid var(--border);
 }
 .brand { display: inline-flex; align-items: center; gap: var(--s2); color: var(--fg); text-decoration: none;
-  font: 600 var(--t-sm)/1 var(--mono); letter-spacing: .14em; }
-.brand-mark { width: 22px; height: 22px; color: var(--accent); }
-.brand-sub { color: var(--muted); font-weight: 500; }
+  font: 700 1.0625rem/1 var(--sans); letter-spacing: -.015em; }
+.brand-mark { width: 24px; height: 24px; color: var(--accent); }
 .topbar-right { display: flex; gap: var(--s2); align-items: center; }
 .net { display: inline-flex; align-items: center; gap: 6px; font: 500 var(--t-xs)/1 var(--mono); letter-spacing: .08em; color: var(--muted); }
-.net::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+.net::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--ok); }
 .net.off::before { background: var(--warn); }
+.region-chip { display: inline-flex; align-items: center; min-height: 28px; padding: 0 var(--s2); border: 1px solid var(--border-strong);
+  border-radius: var(--r-sm); color: var(--fg); text-decoration: none; font: 600 var(--t-xs)/1 var(--mono); letter-spacing: .1em; }
+.region-chip:hover { border-color: var(--accent); }
+/* region guide + state picker */
+.hazard-list { padding-left: var(--s5); }
+.hazard-list li { margin-bottom: var(--s3); }
+.region-form fieldset { border: 1px solid var(--border); border-radius: var(--r-sm); margin: 0 0 var(--s4); padding: var(--s3) var(--s4); }
+.region-form legend { padding: 0 var(--s2); font-weight: 600; }
+.region-opt { display: inline-flex; align-items: center; gap: var(--s2); min-height: 40px; margin-right: var(--s4); }
 .icon-btn {
   display: inline-flex; align-items: center; justify-content: center; gap: var(--s1);
   min-width: 36px; min-height: 36px; padding: 0 var(--s2);
@@ -422,13 +432,13 @@ input.num { width: 6em !important; display: inline-block !important; }
 .level[data-level="1"] .level-num, .level[data-level="1"] .level-name, .level[data-level="2"] .level-num, .level[data-level="2"] .level-name { color: var(--danger); }
 .level[data-level="3"], .level[data-level="4"] { border-left-color: var(--warn); background: linear-gradient(90deg, var(--warn-soft), var(--surface) 60%); }
 .level[data-level="3"] .level-num, .level[data-level="3"] .level-name, .level[data-level="4"] .level-num, .level[data-level="4"] .level-name { color: var(--warn); }
-.level[data-level="5"] { border-left-color: var(--accent); }
-.level[data-level="5"] .level-num, .level[data-level="5"] .level-name { color: var(--accent); }
+.level[data-level="5"] { border-left-color: var(--ok); }
+.level[data-level="5"] .level-num, .level[data-level="5"] .level-name { color: var(--ok); }
 .level-scale { display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px; margin: calc(-1 * var(--s2)) 0 var(--s4); font: 500 .5625rem/1.3 var(--mono); letter-spacing: .04em; color: var(--muted); }
 .level-scale span { padding-top: 6px; border-top: 3px solid var(--border); }
 .level-scale .l1, .level-scale .l2 { border-top-color: var(--danger); }
 .level-scale .l3, .level-scale .l4 { border-top-color: var(--warn); }
-.level-scale .l5 { border-top-color: var(--accent); }
+.level-scale .l5 { border-top-color: var(--ok); }
 details.alert { border: 1px solid var(--border); border-left: 3px solid var(--warn); border-radius: var(--r); padding: var(--s2) var(--s3); margin: var(--s2) 0; background: var(--surface); }
 details.alert.lvl-1, details.alert.lvl-2 { border-left-color: var(--danger); }
 details.alert summary { cursor: pointer; }
