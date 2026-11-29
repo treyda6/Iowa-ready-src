@@ -136,7 +136,7 @@ reviewed: 2026-11-28
 ---
 
 <aside class="callout callout-note region-panel" role="note"><span class="callout-label">WHERE YOU LIVE</span>
-<p>Your state: <strong data-region-block="name">not chosen yet</strong> · <span data-region-block="link"><a href="../../region/">Pick your state</a></span></p>
+<p>Your state: <strong data-region-block="name">not chosen yet</strong> · <span data-region-block="link"><a href="__ROOT__region/">Pick your state</a></span></p>
 <p><strong>Venomous snakes:</strong> <span data-region-block="snakes">see your region guide.</span></p>
 <p><strong>Other wildlife:</strong> <span data-region-block="wildlife">see your region guide.</span></p>
 <p>The worked examples in this chapter use Iowa, the most complete state pack so far. The methods work anywhere: use them with what you see above for your own area.</p>

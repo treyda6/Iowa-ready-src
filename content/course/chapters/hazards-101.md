@@ -154,7 +154,7 @@ reviewed: 2026-11-28
 
 <aside class="callout callout-note region-panel" role="note"><span class="callout-label">WHERE YOU LIVE</span>
 <p>Your state: <strong data-region-block="name">not chosen yet</strong>. Hazards to plan for, most significant first:</p>
-<div data-region-block="hazards"><p><a href="../../region/">Pick your state</a> to see the hazards that matter most where you live.</p></div>
+<div data-region-block="hazards"><p><a href="__ROOT__region/">Pick your state</a> to see the hazards that matter most where you live.</p></div>
 <p>The worked examples in this chapter use Iowa, the most complete state pack so far. The methods work anywhere: use them with what you see above for your own area.</p>
 </aside>
 
