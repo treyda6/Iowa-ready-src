@@ -296,19 +296,7 @@ def build() -> dict:
     if DIST.exists():
         shutil.rmtree(DIST)
     shutil.copytree(SITE, DIST, ignore=shutil.ignore_patterns("sw.js"))
-    map_data = ROOT / "data" / "maps"
-    map_meta = {}
-    if map_data.exists():
-        shutil.copytree(map_data, DIST / "maps", ignore=shutil.ignore_patterns("*.tmp"))
-        for code in states:
-            meta_file = map_data / f"{code}-basemap.json"
-            map_meta[code] = {
-                "basemap": (map_data / f"{code}-basemap.pmtiles").exists(),
-                "poi": (map_data / f"{code}-poi.geojson").exists(),
-                "counties": (map_data / f"{code}-counties.geojson").exists(),
-                "lines": (map_data / f"{code}-lines.geojson").exists(),
-                "meta": json.loads(meta_file.read_text()) if meta_file.exists() else {},
-            }
+    map_states = build_map_states(DIST)
 
     built_at = dt.datetime.now(dt.timezone.utc).replace(microsecond=0)
     env = Environment(loader=FileSystemLoader(TEMPLATES),
@@ -364,7 +352,7 @@ def build() -> dict:
     render("binder.html", "print/binder/", topics=essentials, areas_by_id=areas)
     render("offline.html", "offline/")
     render("about.html", "about/", topics=topics)
-    render("map.html", "map/", map_meta=map_meta, map_state="ia")
+    render("map.html", "map/", map_states=map_states)
     readiness = load_yaml(CONTENT / "readiness.yml")
     for g in readiness:
         for it in g["items"]:
@@ -415,9 +403,14 @@ def build() -> dict:
             rel = p.relative_to(DIST).as_posix()
             files.append((rel, p.stat().st_size, file_hash(p)))
 
+    state_names = {s["code"]: s["name"] for s in map_states["states"]}
+
     def pack_of(rel: str) -> str:
         if rel.startswith(("css/", "js/", "vendor/", "icons/")) or rel in SHELL_FILES:
             return "core"
+        m = re.match(r"maps/([a-z]{2})-", rel)
+        if m and m.group(1) in state_names:
+            return "map-" + m.group(1)  # one downloadable pack per state
         if rel.startswith(("maps/", "maps-lib/")):
             return "maps"
         return "content"
@@ -426,19 +419,26 @@ def build() -> dict:
     for rel, size, h in files:
         url = rel[:-len("index.html")] if rel.endswith("index.html") else rel
         pk = packs.setdefault(pack_of(rel), {"bytes": 0, "files": []})
+        if pack_of(rel).startswith("map-"):
+            pk["state"] = pack_of(rel)[4:]
+            pk["label"] = state_names[pk["state"]]
         pk["bytes"] += size
         pk["files"].append({"url": url or "./", "bytes": size, "hash": h})
 
     version = hashlib.sha256("".join(h for _, _, h in files).encode()).hexdigest()[:12]
     manifest = {"version": version, "built": common["built_at"],
-                "totalBytes": sum(p["bytes"] for p in packs.values()), "packs": packs}
+                "totalBytes": sum(p["bytes"] for p in packs.values()), "defaultState": map_states["default"],
+                "packs": packs}
     write_json(DIST / "offline-manifest.json", manifest)
 
     # ---- versioned service worker with the shell list baked in
     shell = sorted({f["url"] for f in packs["core"]["files"]} | {"./", "offline/", "search/",
                                                                   "search-index.json", "glossary.json",
                                                                   "regions.json", "region/"}
-                   | {f["url"] for f in packs.get("maps", {}).get("files", []) if f["url"].endswith("-counties.json")})
+                   | {f["url"] for f in packs.get("maps", {}).get("files", []) if f["url"] == "maps/states.json"}
+                   # County lists are small and the Status page needs the home state's, whatever it is
+                   | {f["url"] for p, pk in packs.items() if p.startswith("map-")
+                      for f in pk["files"] if f["url"].endswith("-counties.json")})
     sw = (SITE / "sw.js").read_text(encoding="utf-8")
     sw = sw.replace("__VERSION__", version).replace("__SHELL__", json.dumps(shell))
     (DIST / "sw.js").write_text(sw, encoding="utf-8")
@@ -449,6 +449,46 @@ def build() -> dict:
 
 
 SHELL_FILES = {"manifest.webmanifest", "favicon.svg"}
+
+
+def bbox_of(counties: list[dict]) -> list[float]:
+    """Rough state box from county centers, for data fetched before boxes were stored."""
+    xs = [c["center"][0] for c in counties]
+    ys = [c["center"][1] for c in counties]
+    return [min(xs) - 0.4, min(ys) - 0.4, max(xs) + 0.4, max(ys) + 0.4]
+
+
+def build_map_states(dist: Path) -> dict:
+    """Copy data/maps into dist/maps and write maps/states.json: every state in
+    content/map_states.yml with what its pack holds and how big it is. The map page and
+    the Offline page read it to offer one pack per state."""
+    config = load_yaml(CONTENT / "map_states.yml")
+    data = ROOT / "data" / "maps"
+    out = {"default": config["default"], "states": []}
+    if data.exists():
+        shutil.copytree(data, dist / "maps", ignore=shutil.ignore_patterns("*.tmp"))
+    else:
+        (dist / "maps").mkdir(parents=True, exist_ok=True)
+    for code, s in sorted(config["states"].items(), key=lambda kv: kv[1]["name"]):
+        has = lambda suffix: (data / f"{code}-{suffix}").exists()
+        entry = {"code": code, "name": s["name"], "available": has("counties.json")}
+        if entry["available"]:
+            counties = json.loads((data / f"{code}-counties.json").read_text())
+            meta = json.loads((data / f"{code}-basemap.json").read_text()) if has("basemap.json") else {}
+            poi_date = None
+            if has("poi.json"):
+                poi_date = json.loads((data / f"{code}-poi.json").read_text()).get("fetched")
+            entry.update({
+                "bbox": counties.get("bbox") or bbox_of(counties["counties"]),
+                "bytes": sum(f.stat().st_size for f in data.glob(f"{code}-*")),
+                "basemap": has("basemap.pmtiles"), "zoom": meta.get("maxzoom"),
+                "poi": has("poi.json"), "lines": has("lines.geojson"), "counties": has("counties.geojson"),
+                "fetched": poi_date or meta.get("fetched") or counties.get("fetched"),
+            })
+        out["states"].append(entry)
+    out["outline"] = (data / "us-states.geojson").exists()
+    write_json(dist / "maps" / "states.json", out)
+    return out
 
 
 def slugify(s: str) -> str:

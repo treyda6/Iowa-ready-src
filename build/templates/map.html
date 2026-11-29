@@ -1,14 +1,9 @@
 {% extends "base.html" %}
 {% block title %}Offline map · {{ app_name }}{% endblock %}
 {% block main %}
-{% set m = map_meta.get(map_state, {}) %}
-<div class="map-shell" id="map-shell"
-     data-state="{{ map_state }}"
-     data-basemap="{{ 'yes' if m.basemap else 'no' }}"
-     data-poi="{{ 'yes' if m.poi else 'no' }}"
-     data-counties="{{ 'yes' if m.counties else 'no' }}"
-     data-lines="{{ 'yes' if m.lines else 'no' }}">
+<div class="map-shell" id="map-shell" data-default="{{ map_states.default }}">
   <div class="map-chips" id="map-chips" role="group" aria-label="Map layers">
+    <button type="button" class="chip chip-layers" id="states-btn" aria-expanded="false" aria-controls="states-panel"><svg class="ico" aria-hidden="true"><use href="{{ root }}icons/sprite.svg#i-map"/></svg>States <span class="mono small" id="states-count"></span></button>
     <button type="button" class="chip chip-layers" id="layers-btn" aria-expanded="false" aria-controls="layers-panel"><svg class="ico" aria-hidden="true"><use href="{{ root }}icons/sprite.svg#i-layers"/></svg>Layers <span class="mono small" id="layers-count"></span></button>
   </div>
   <div class="layers-panel" id="layers-panel" hidden>
@@ -16,7 +11,13 @@
     <div id="layers-groups"></div>
     <p class="small dim">Schools, churches and community centers are places people often gather after a disaster, not official shelters. Towers, substations and dams are shown for orientation and hazard awareness only: stay off private property.</p>
   </div>
-  <div id="map" class="map" role="region" aria-label="Map of Iowa"></div>
+  <div class="layers-panel" id="states-panel" hidden>
+    <div class="popover-head"><strong>States on the map</strong><button type="button" class="icon-btn" id="states-close" aria-label="Close"><svg class="ico" aria-hidden="true"><use href="{{ root }}icons/sprite.svg#i-close"/></svg></button></div>
+    <p class="small dim">Your home state is always shown. Tick others to show their streets and points too, for travel or a route home. Each state is a separate download: save the ones you need in <a href="{{ root }}offline/">Offline settings</a> before you lose signal.</p>
+    <input type="search" class="states-filter" id="states-filter" placeholder="Find a state" aria-label="Find a state">
+    <div class="states-list" id="states-list"></div>
+  </div>
+  <div id="map" class="map" role="region" aria-label="Map"></div>
   <div class="map-hud mono" id="map-hud" aria-live="polite">
     <span id="hud-pos">NO FIX</span>
     <span><button type="button" class="btn btn-primary" id="locate"><svg class="ico" aria-hidden="true"><use href="{{ root }}icons/sprite.svg#i-locate"/></svg>Locate</button>
@@ -29,9 +30,10 @@
   <p class="map-msg" id="map-msg" hidden></p>
 </div>
 <section class="map-notes">
-  <p class="small dim">Map data © <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap contributors</a> (ODbL), basemap built by <a href="https://protomaps.com" rel="noopener">Protomaps</a>. County lines: US Census Bureau. {% if m.meta and m.meta.fetched %}Map data fetched {{ m.meta.fetched }}.{% endif %}</p>
+  <p class="small dim">Map data © <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap contributors</a> (ODbL), basemap built by <a href="https://protomaps.com" rel="noopener">Protomaps</a>. County and state lines: US Census Bureau. Street maps for most states stop at main roads to keep downloads small; the home state shows every street.</p>
   <p class="small dim">Points come from OpenStreetMap and can be incomplete or out of date. Shelters open during emergencies are announced by officials; call 211 or listen to local radio. In danger, call 911.</p>
-  <p class="small"><a href="{{ root }}offline/">Save the map for offline use</a></p>
+  <p class="small dim">Tap any spot and choose "Who owns this land?" to look up public land (USGS PAD-US, every state) and, in Wisconsin, North Carolina, Montana, Florida and Nevada, the parcel owner from the state's free statewide parcel map. Elsewhere it links to the county assessor's search. The lookup needs signal and is not a survey: confirm with the county before relying on it, and always get permission before entering private land.</p>
+  <p class="small"><a href="{{ root }}offline/">Save state maps for offline use</a></p>
 </section>
 {% endblock %}
 {% block scripts %}

@@ -7,21 +7,77 @@ on:
   workflow_dispatch:
     inputs:
       refresh_data:
-        description: "Re-download map data now instead of using this week's copy"
+        description: "Re-download map data now instead of using the latest copy"
         type: boolean
         default: false
+      states:
+        description: "With refresh: state codes to refresh, space separated (blank = all)"
+        type: string
+        default: ""
   schedule:
     - cron: "23 9 * * 0"   # Sundays, 3:23 AM Central (standard time): weekly data refresh
 
 permissions:
   contents: read
 
+# Data refreshes run in their own group so a push never cancels an hour-long refresh.
 concurrency:
-  group: pages-${{ github.ref }}
+  group: pages-${{ github.ref }}-${{ (github.event_name == 'schedule' || inputs.refresh_data) && 'data' || 'build' }}
   cancel-in-progress: true
 
 jobs:
+  # Map data for every state (streets, points, lines, counties) is heavy, so it is fetched
+  # only by the weekly schedule or a manual run, then stored in the Actions cache. Normal
+  # builds just restore the newest copy and stay fast. Takes roughly 30-60 minutes.
+  data:
+    if: github.event_name == 'schedule' || inputs.refresh_data
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt -r requirements-data.txt
+      - name: Install osmium and the pmtiles CLI
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq osmium-tool
+          url=$(curl -s -H "Authorization: Bearer $GH_TOKEN" https://api.github.com/repos/protomaps/go-pmtiles/releases/latest \
+            | python3 -c "import json,sys; a=json.load(sys.stdin)['assets']; print([x['browser_download_url'] for x in a if 'Linux_x86_64' in x['name']][0])")
+          curl -sL "$url" | sudo tar xz -C /usr/local/bin pmtiles
+          pmtiles version
+      # Start from the previous copy, so a state whose download fails keeps last week's data.
+      - name: Restore previous map data
+        uses: actions/cache/restore@v4
+        with:
+          path: data/maps
+          key: mapdata-v3-${{ github.run_id }}
+          restore-keys: |
+            mapdata-v3-
+            mapdata-v2-
+      - name: Fetch map data (Geofabrik OSM extracts, Protomaps basemap, Census boundaries)
+        id: fetch
+        # Public data servers are sometimes down. Keep whatever came back and save it;
+        # states that failed keep their old files and are retried next week.
+        continue-on-error: true
+        env:
+          STATES: ${{ inputs.states }}
+        run: python scripts/fetch_map_data.py ${STATES:-all}
+      - name: Size report
+        run: python scripts/check_map_data.py
+      - name: Save map data
+        uses: actions/cache/save@v4
+        with:
+          path: data/maps
+          key: mapdata-v3-${{ github.run_id }}
+
   build:
+    needs: data
+    # Run even when the data job was skipped (normal pushes) or failed.
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -30,49 +86,17 @@ jobs:
           python-version: "3.12"
           cache: pip
       - run: pip install -r requirements.txt
-
-      # Heavy data (map tiles, points of interest) is fetched at most once a week
-      # and reused from the Actions cache, so normal builds stay under a minute.
-      - name: Pick this week's data cache key
-        id: week
-        run: echo "key=mapdata-v2-$(date -u +%G-W%V)" >> "$GITHUB_OUTPUT"
-      - name: Restore map data
-        id: cache
-        if: ${{ !inputs.refresh_data }}
+      - name: Restore map data (newest copy)
         uses: actions/cache/restore@v4
         with:
           path: data/maps
-          key: ${{ steps.week.outputs.key }}
-          # Fall back to the newest older copy, so a failed download never blanks the map.
+          key: mapdata-v3-${{ github.run_id }}
           restore-keys: |
+            mapdata-v3-
             mapdata-v2-
-            mapdata-v1-
-      - name: Install pmtiles CLI
-        if: steps.cache.outputs.cache-hit != 'true'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          # Authenticated: the anonymous API limit is shared across runners and often runs out.
-          url=$(curl -s -H "Authorization: Bearer $GH_TOKEN" https://api.github.com/repos/protomaps/go-pmtiles/releases/latest \
-            | python3 -c "import json,sys; a=json.load(sys.stdin)['assets']; print([x['browser_download_url'] for x in a if 'Linux_x86_64' in x['name']][0])")
-          curl -sL "$url" | tar xz -C /usr/local/bin pmtiles
-          pmtiles version
-      - name: Fetch map data (Protomaps basemap, OSM points and lines, Census counties)
-        id: fetch
-        if: steps.cache.outputs.cache-hit != 'true'
-        # Public data servers (Overpass especially) are sometimes down. Keep building with
-        # the restored older copy instead of failing the deploy; the next build retries.
-        continue-on-error: true
-        run: python scripts/fetch_map_data.py ia
-      - name: Save map data
-        if: steps.cache.outputs.cache-hit != 'true' && steps.fetch.outcome == 'success'
-        uses: actions/cache/save@v4
-        with:
-          path: data/maps
-          key: ${{ steps.week.outputs.key }}
 
       - name: Check map data
-        run: python scripts/check_map_data.py ia
+        run: python scripts/check_map_data.py
       - name: Build site (fails on bad front matter)
         run: python build/build.py
       # The source lives in the private repo treyda6/iowa-ready-src. Only the built
@@ -91,6 +115,11 @@ jobs:
           user_name: github-actions[bot]
           user_email: 41898282+github-actions[bot]@users.noreply.github.com
           full_commit_message: Publish site
+      # Private repos get 500 MB of artifact storage, so the preview keeps only the
+      # default state's map pack (other state downloads will 404 in the preview).
+      - name: Trim preview to the default state's map
+        if: github.event_name == 'pull_request'
+        run: find dist/maps -name '??-*' ! -name 'us-*' ! -name "$(python3 -c "import yaml;print(yaml.safe_load(open('content/map_states.yml'))['default'])")-*" -delete
       - name: Upload preview for review
         if: github.event_name == 'pull_request'
         uses: actions/upload-artifact@v4

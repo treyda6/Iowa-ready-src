@@ -1,0 +1,60 @@
+# Map state packs: one downloadable pack per state (offline map, points, lines, counties).
+# Read by scripts/fetch_map_data.py and build/build.py. `geofabrik` is the extract name at
+# https://download.geofabrik.de/north-america/us/<geofabrik>-latest.osm.pbf
+# `zoom` is the basemap's highest zoom. 12 shows every street; 10 shows highways, main roads
+# and towns at a fraction of the size. Every state is 10 except the default state, so the
+# whole site stays under GitHub Pages' 1 GB limit. Raise a state once the size report allows.
+default: ia
+zoom: 10
+states:
+  al: {name: Alabama, fips: "01", geofabrik: alabama}
+  ak: {name: Alaska, fips: "02", geofabrik: alaska}
+  az: {name: Arizona, fips: "04", geofabrik: arizona}
+  ar: {name: Arkansas, fips: "05", geofabrik: arkansas}
+  ca: {name: California, fips: "06", geofabrik: california}
+  co: {name: Colorado, fips: "08", geofabrik: colorado}
+  ct: {name: Connecticut, fips: "09", geofabrik: connecticut}
+  de: {name: Delaware, fips: "10", geofabrik: delaware}
+  dc: {name: District of Columbia, fips: "11", geofabrik: district-of-columbia}
+  fl: {name: Florida, fips: "12", geofabrik: florida}
+  ga: {name: Georgia, fips: "13", geofabrik: georgia}
+  hi: {name: Hawaii, fips: "15", geofabrik: hawaii}
+  id: {name: Idaho, fips: "16", geofabrik: idaho}
+  il: {name: Illinois, fips: "17", geofabrik: illinois}
+  in: {name: Indiana, fips: "18", geofabrik: indiana}
+  ia: {name: Iowa, fips: "19", geofabrik: iowa, zoom: 12}
+  ks: {name: Kansas, fips: "20", geofabrik: kansas}
+  ky: {name: Kentucky, fips: "21", geofabrik: kentucky}
+  la: {name: Louisiana, fips: "22", geofabrik: louisiana}
+  me: {name: Maine, fips: "23", geofabrik: maine}
+  md: {name: Maryland, fips: "24", geofabrik: maryland}
+  ma: {name: Massachusetts, fips: "25", geofabrik: massachusetts}
+  mi: {name: Michigan, fips: "26", geofabrik: michigan}
+  mn: {name: Minnesota, fips: "27", geofabrik: minnesota}
+  ms: {name: Mississippi, fips: "28", geofabrik: mississippi}
+  mo: {name: Missouri, fips: "29", geofabrik: missouri}
+  mt: {name: Montana, fips: "30", geofabrik: montana}
+  ne: {name: Nebraska, fips: "31", geofabrik: nebraska}
+  nv: {name: Nevada, fips: "32", geofabrik: nevada}
+  nh: {name: New Hampshire, fips: "33", geofabrik: new-hampshire}
+  nj: {name: New Jersey, fips: "34", geofabrik: new-jersey}
+  nm: {name: New Mexico, fips: "35", geofabrik: new-mexico}
+  ny: {name: New York, fips: "36", geofabrik: new-york}
+  nc: {name: North Carolina, fips: "37", geofabrik: north-carolina}
+  nd: {name: North Dakota, fips: "38", geofabrik: north-dakota}
+  oh: {name: Ohio, fips: "39", geofabrik: ohio}
+  ok: {name: Oklahoma, fips: "40", geofabrik: oklahoma}
+  or: {name: Oregon, fips: "41", geofabrik: oregon}
+  pa: {name: Pennsylvania, fips: "42", geofabrik: pennsylvania}
+  ri: {name: Rhode Island, fips: "44", geofabrik: rhode-island}
+  sc: {name: South Carolina, fips: "45", geofabrik: south-carolina}
+  sd: {name: South Dakota, fips: "46", geofabrik: south-dakota}
+  tn: {name: Tennessee, fips: "47", geofabrik: tennessee}
+  tx: {name: Texas, fips: "48", geofabrik: texas}
+  ut: {name: Utah, fips: "49", geofabrik: utah}
+  vt: {name: Vermont, fips: "50", geofabrik: vermont}
+  va: {name: Virginia, fips: "51", geofabrik: virginia}
+  wa: {name: Washington, fips: "53", geofabrik: washington}
+  wv: {name: West Virginia, fips: "54", geofabrik: west-virginia}
+  wi: {name: Wisconsin, fips: "55", geofabrik: wisconsin}
+  wy: {name: Wyoming, fips: "56", geofabrik: wyoming}
