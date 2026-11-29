@@ -1,7 +1,7 @@
 # Training course outline. Each chapter's content lives in chapters/<slug>.md.
 # A chapter listed here without a file shows on the course page as "in development".
 intro: |
-  A full survival and preparedness course, from first steps to running a neighborhood through a long crisis. Each chapter has a lesson, a quiz with explanations, and **scenario problems**: realistic Iowa situations where you write your own plan, then compare it with a model answer and grade yourself against a checklist. Finish with real-world drills, because a skill you have only read about is not a skill yet.
+  A full survival and preparedness course, from first steps to running a neighborhood through a long crisis. Each chapter has a lesson, a quiz with explanations, and **scenario problems**: realistic situations (most set in Iowa, the first full state pack) where you write your own plan, then compare it with a model answer and grade yourself against a checklist. Finish with real-world drills, because a skill you have only read about is not a skill yet.
 
   Everything works offline. Your answers, scores and progress are saved **only on this device** and are included in your encrypted backup on the Tools page.
 
@@ -12,27 +12,27 @@ levels:
     blurb: The mindset, supplies and basic skills every household needs before anything goes wrong.
     chapters:
       - {slug: mindset-and-priorities, title: "Survival mindset and priorities", summary: "Why attitude decides outcomes, the rule of threes, and how to stop, think and act."}
-      - {slug: iowa-risk-assessment, title: "Know your risks: an Iowa household threat assessment", summary: "Rank the hazards that actually threaten your home, and plan for the likely ones first."}
+      - {slug: iowa-risk-assessment, title: "Know your risks: a household threat assessment", summary: "Rank the hazards that actually threaten your home, and plan for the likely ones first."}
       - {slug: first-72-hours, title: "The first 72 hours: kits and go-bags", summary: "What to have at home, in the car and on your back, and how to keep it current."}
       - {slug: water-fundamentals, title: "Water fundamentals", summary: "How much you need, how to store it, and three ways to make doubtful water safe."}
       - {slug: food-fundamentals, title: "Food storage fundamentals", summary: "Building a two-week pantry, rotating it, and eating safely when the power is out."}
       - {slug: first-aid-fundamentals, title: "First aid fundamentals", summary: "Scene safety, stopping bleeding, CPR, burns and knowing when you are out of your depth."}
-      - {slug: home-shelter-fundamentals, title: "Heat, cold and shelter at home", summary: "Keeping your household alive through an Iowa winter outage or a summer heat wave."}
+      - {slug: home-shelter-fundamentals, title: "Heat, cold and shelter at home", summary: "Keeping your household alive through a winter outage or a summer heat wave."}
       - {slug: comms-fundamentals, title: "Alerts and family communications", summary: "Getting warnings, reaching family when phones fail, and writing a signal plan."}
-      - {slug: hazards-101, title: "Iowa hazards 101", summary: "Tornadoes, derechos, floods and blizzards: the before, during and after of each."}
+      - {slug: hazards-101, title: "Hazards 101", summary: "Tornadoes, derechos, floods and blizzards: the before, during and after of each."}
   - id: 2
     name: Core skills
     rank: OPERATOR
     blurb: Hands-on skills for when you have to provide water, heat, food, light and care yourself.
     chapters:
       - {slug: stress-and-decisions, title: "Stress, fear and decisions under pressure", summary: "What adrenaline does to your body and brain, the freeze response, and how to function anyway."}
-      - {slug: field-water, title: "Field water: sourcing and purification", summary: "Finding water away from the tap, filters versus chemicals versus boiling, and Iowa water hazards."}
+      - {slug: field-water, title: "Field water: sourcing and purification", summary: "Finding water away from the tap, filters versus chemicals versus boiling, and local water hazards."}
       - {slug: fire-craft, title: "Fire craft", summary: "Fire in wet, windy and cold conditions, and the safety rules that keep a fire from becoming the emergency."}
-      - {slug: field-shelter-cold, title: "Field shelter and cold-weather survival", summary: "Surviving a night out in an Iowa winter: insulation, layering, shelters and hypothermia."}
+      - {slug: field-shelter-cold, title: "Field shelter and cold-weather survival", summary: "Surviving a winter night outside: insulation, layering, shelters and hypothermia."}
       - {slug: land-navigation, title: "Land navigation without GPS", summary: "Maps, compass bearings, section roads and natural direction finding."}
       - {slug: power-systems, title: "Off-grid power", summary: "Sizing generators, batteries and solar for what you actually need, and doing it safely."}
       - {slug: preserving-food, title: "Preserving food", summary: "Pressure canning, water-bath canning, drying, salting and root storage, done safely."}
-      - {slug: wild-food-iowa, title: "Wild food in Iowa", summary: "Foraging, fishing, hunting and trapping legally, and processing what you get."}
+      - {slug: wild-food-iowa, title: "Wild food: foraging, fishing and hunting", summary: "Foraging, fishing, hunting and trapping legally, and processing what you get."}
       - {slug: trauma-wilderness-medicine, title: "Trauma and wilderness medicine", summary: "Patient assessment, fractures, wounds, head injuries and caring for someone for days."}
       - {slug: sanitation-disease, title: "Sanitation and disease prevention", summary: "Toilets, handwashing, garbage and the diseases that follow every disaster."}
       - {slug: radio-operations, title: "Radio operations", summary: "Using FRS, GMRS and ham radio well: procedures, nets, relays and signal plans."}
@@ -43,11 +43,11 @@ levels:
     chapters:
       - {slug: leadership-groups, title: "Leadership and group dynamics", summary: "Making decisions for a group, dividing work, handling conflict and keeping trust."}
       - {slug: neighborhood-network, title: "Building a neighborhood network", summary: "Mapping skills and needs on your block, check-in systems and mutual aid."}
-      - {slug: security-awareness, title: "Home security and situational awareness", summary: "Hardening a home, reading a situation early, de-escalation and the law in Iowa."}
+      - {slug: security-awareness, title: "Home security and situational awareness", summary: "Hardening a home, reading a situation early, de-escalation and the law (Iowa as the example)."}
       - {slug: economic-disruption, title: "Money and economic disruption", summary: "Cash, barter, trade skills, and how a slow economic crisis differs from a disaster."}
       - {slug: extended-grid-down, title: "Extended grid-down", summary: "Running a household for weeks without power: routines, rationing and morale."}
       - {slug: vehicles-evacuation, title: "Vehicles, fuel and evacuation", summary: "Keeping vehicles ready, storing fuel safely, and deciding when and how to leave."}
-      - {slug: farm-livestock, title: "Farm and livestock resilience", summary: "Animals, feed, water and fuel on an Iowa farm when supply chains stop."}
+      - {slug: farm-livestock, title: "Farm and livestock resilience", summary: "Animals, feed, water and fuel on a farm when supply chains stop."}
       - {slug: hazmat-nuclear, title: "Chemical, ag and nuclear incidents", summary: "Anhydrous ammonia, rail and plant releases, nuclear plant emergencies, and sheltering in place."}
       - {slug: pandemic, title: "Pandemics and household quarantine", summary: "Isolation rooms, caring for the sick at home, supplies and long outbreaks."}
   - id: 4
@@ -66,7 +66,7 @@ levels:
   - id: 5
     name: Capstone
     rank: READY
-    blurb: Multi-day Iowa scenarios that pull every chapter together.
+    blurb: Multi-day scenarios, set in Iowa, that pull every chapter together.
     chapters:
       - {slug: capstone-derecho-week, title: "Capstone: seven days after the derecho", summary: "An August derecho, a week without power in the heat, and a neighborhood that needs you."}
       - {slug: capstone-long-freeze, title: "Capstone II: the long freeze", summary: "A January ice storm, a failing grid, and a farm family cut off for two weeks."}

@@ -1,12 +1,12 @@
 ---
-title: "Know your risks: an Iowa household threat assessment"
+title: "Know your risks: a household threat assessment"
 slug: iowa-risk-assessment
 level: 1
 minutes: 35
 summary: Rank the hazards that actually threaten your home, and plan for the likely ones first.
 objectives:
   - Score hazards by how likely they are and how much harm they would do.
-  - Name the hazards that matter most for your part of Iowa.
+  - Name the hazards that matter most where you live.
   - Spot the weak points in your own household (people, house, location, supplies).
   - Turn a risk list into a short, ordered plan.
 read:
@@ -117,6 +117,12 @@ sources:
     license: Public domain (US government)
 reviewed: 2026-11-28
 ---
+
+<aside class="callout callout-note region-panel" role="note"><span class="callout-label">WHERE YOU LIVE</span>
+<p>Your state: <strong data-region-block="name">not chosen yet</strong>. Hazards to plan for, most significant first:</p>
+<div data-region-block="hazards"><p><a href="../../region/">Pick your state</a> to see the hazards that matter most where you live.</p></div>
+<p>The worked examples in this chapter use Iowa, the most complete state pack so far. The methods work anywhere: use them with what you see above for your own area.</p>
+</aside>
 
 You cannot prepare for everything equally, and you do not need to. The household that has stored water, a weather radio and a plan for a week without power is ready for most of what actually happens in Iowa. This chapter shows you how to figure out what matters most for **your** home.
 

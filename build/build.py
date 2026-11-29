@@ -345,7 +345,12 @@ def build() -> dict:
         "states": {c: {"name": n, "region": regions["region_of"][c], "pack": c in states,
                        **({"blurb": states[c].get("blurb", "")} if c in states else {})}
                    for c, n in regions["names"].items()},
-        "regions": {r["id"]: r["name"] for r in regions["regions"]}})
+        "regions": {r["id"]: r["name"] for r in regions["regions"]},
+        # Region guide content, so any page can show "where you live" blocks (site/js/region-blocks.js).
+        "guides": {r["id"]: {"climate": r["climate"], "snakes": r["snakes"], "wildlife": r["wildlife"],
+                             "hazards": [{k: h[k] for k in ("name", "first", "where", "url") if h.get(k)}
+                                         for h in r["hazards"]]}
+                   for r in regions["regions"]}})
     render("search.html", "search/")
     render("glossary.html", "glossary/", glossary=sorted(glossary.items(), key=lambda kv: kv[0].lower()))
     essentials = [t for t in topics if t["essential"]]

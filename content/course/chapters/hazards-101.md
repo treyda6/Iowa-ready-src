@@ -1,5 +1,5 @@
 ---
-title: Iowa hazards 101
+title: Hazards 101
 slug: hazards-101
 level: 1
 minutes: 40
@@ -151,6 +151,12 @@ sources:
     license: Public domain (US government)
 reviewed: 2026-11-28
 ---
+
+<aside class="callout callout-note region-panel" role="note"><span class="callout-label">WHERE YOU LIVE</span>
+<p>Your state: <strong data-region-block="name">not chosen yet</strong>. Hazards to plan for, most significant first:</p>
+<div data-region-block="hazards"><p><a href="../../region/">Pick your state</a> to see the hazards that matter most where you live.</p></div>
+<p>The worked examples in this chapter use Iowa, the most complete state pack so far. The methods work anywhere: use them with what you see above for your own area.</p>
+</aside>
 
 Iowa's hazards are predictable in kind, if not in timing. Every year brings severe storms, some tornadoes, some flooding, a few blizzards and a heat wave or two. This chapter gives you the core actions for each, using the same pattern you'll find in every hazard topic in this app: **before, during, after.**
 
